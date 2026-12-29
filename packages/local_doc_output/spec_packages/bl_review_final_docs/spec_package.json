@@ -1,0 +1,557 @@
+{
+  "contract_version": 2,
+  "package_id": "bl_review_final_docs",
+  "package_version": "0.5.8",
+  "display_name": "BL审核及最终单据",
+  "required_kernel_contract": "phase-b-kernel:v1",
+  "required_kernel_capabilities": [
+    "ai.text.generate",
+    "workbook.materialize",
+    "workbook.render",
+    "outputs.atomic.publish",
+    "outputs.multiple-files-per-deliverable",
+    "materials.pdf-text-with-images",
+    "materials.editable-workbook",
+    "materials.isolated-content-errors",
+    "workbook.visuals.on-demand",
+    "run.declared-options",
+    "outputs.relative-directories"
+  ],
+  "provided_business_capabilities": [
+    "bl-final-docs.review-and-complete",
+    "outputs.row-selection.v1"
+  ],
+  "trust_model": {
+    "model": "trusted_local_package",
+    "filesystem": "assigned_workspace_only",
+    "network": "kernel_services_only",
+    "subprocess": "kernel_brokered_only"
+  },
+  "lifecycle": {
+    "mode": "generate_once",
+    "commit_policy": "atomic_output_set",
+    "supports_user_recovery": false
+  },
+  "entrypoint": {
+    "factory": "__init__.py:create_spec_package",
+    "protocol": "phase-b-spec-package:v2"
+  },
+  "materials": [
+    {
+      "material_id": "drafts_and_bl",
+      "display_name": "已确认的Invoice和PL",
+      "role": "primary_input",
+      "required": false,
+      "min_count": 0,
+      "max_count": null,
+      "media_types": [
+        "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+        "application/vnd.ms-excel",
+        "application/pdf",
+        "image/png",
+        "image/jpeg"
+      ],
+      "source_policy": "snapshot_read_only"
+    },
+    {
+      "material_id": "customer_and_scope",
+      "display_name": "内部出货通知（可选）",
+      "role": "reference",
+      "required": false,
+      "min_count": 0,
+      "max_count": null,
+      "media_types": [
+        "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+        "application/vnd.ms-excel",
+        "application/pdf",
+        "application/vnd.openxmlformats-officedocument.wordprocessingml.document"
+      ],
+      "source_policy": "snapshot_read_only"
+    },
+    {
+      "material_id": "purchase_orders",
+      "display_name": "采购订单",
+      "role": "reference",
+      "required": false,
+      "min_count": 0,
+      "max_count": null,
+      "media_types": [
+        "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+        "application/vnd.ms-excel"
+      ],
+      "source_policy": "snapshot_read_only"
+    },
+    {
+      "material_id": "purchase_orders_manual",
+      "display_name": "采购订单（手动）",
+      "role": "reference",
+      "required": false,
+      "min_count": 0,
+      "max_count": null,
+      "media_types": [
+        "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+        "application/vnd.ms-excel"
+      ],
+      "source_policy": "snapshot_read_only"
+    },
+    {
+      "material_id": "delivery_table",
+      "display_name": "订单交期管理表",
+      "role": "reference",
+      "required": false,
+      "min_count": 0,
+      "max_count": null,
+      "media_types": [
+        "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+        "application/vnd.ms-excel"
+      ],
+      "source_policy": "snapshot_read_only"
+    },
+    {
+      "material_id": "customs_master",
+      "display_name": "报关品名信息表",
+      "role": "reference",
+      "required": false,
+      "min_count": 0,
+      "max_count": null,
+      "media_types": [
+        "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+        "application/vnd.ms-excel"
+      ],
+      "source_policy": "snapshot_read_only"
+    },
+    {
+      "material_id": "packing_terms",
+      "display_name": "打托类型对应表",
+      "role": "reference",
+      "required": false,
+      "min_count": 0,
+      "max_count": null,
+      "media_types": [
+        "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+        "application/vnd.ms-excel"
+      ],
+      "source_policy": "snapshot_read_only"
+    },
+    {
+      "material_id": "factory_master",
+      "display_name": "工厂开票信息表",
+      "role": "reference",
+      "required": false,
+      "min_count": 0,
+      "max_count": null,
+      "media_types": [
+        "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+        "application/vnd.ms-excel"
+      ],
+      "source_policy": "snapshot_read_only"
+    },
+    {
+      "material_id": "draft_bl",
+      "display_name": "待核对提单",
+      "role": "primary_input",
+      "required": false,
+      "min_count": 0,
+      "max_count": null,
+      "media_types": [
+        "application/pdf",
+        "image/png",
+        "image/jpeg"
+      ],
+      "source_policy": "snapshot_read_only"
+    }
+  ],
+  "material_ingress_policy": {
+    "policy_id": "phase-b-material-ingress:v1",
+    "max_bytes_per_material": 67108864,
+    "identity_algorithm": "sha256",
+    "mime_detection": "content_signature_only",
+    "snapshot_completion": "atomic_rename_after_source_snapshot_size_mime_sha256_match"
+  },
+  "workspace": {
+    "required_slots": [
+      "input_snapshot",
+      "candidate",
+      "formal_output",
+      "report",
+      "diagnostic",
+      "history",
+      "reference_snapshot"
+    ],
+    "external_input_policy": "snapshot_read_only",
+    "formal_output_policy": "kernel_atomic_publish_only"
+  },
+  "state_artifact": null,
+  "deliverables": [
+    {
+      "deliverable_id": "review_report",
+      "display_name": "BL审核报告",
+      "kind": "excel_workbook",
+      "required": false,
+      "formal": true,
+      "atomic_group": "review_report",
+      "workspace_slot": "formal_output",
+      "producer": "package"
+    },
+    {
+      "deliverable_id": "final_workbooks",
+      "display_name": "最终Invoice和PL（客户）",
+      "kind": "excel_workbook",
+      "required": false,
+      "formal": true,
+      "atomic_group": "final_workbooks",
+      "workspace_slot": "formal_output",
+      "producer": "package"
+    },
+    {
+      "deliverable_id": "customs_workbooks",
+      "display_name": "最终Invoice和PL（报关）",
+      "kind": "excel_workbook",
+      "required": false,
+      "formal": true,
+      "atomic_group": "customs_workbooks",
+      "workspace_slot": "formal_output",
+      "producer": "package"
+    },
+    {
+      "deliverable_id": "packing_handoff",
+      "display_name": "客户产品包装基础表更新",
+      "kind": "excel_workbook",
+      "required": false,
+      "formal": true,
+      "atomic_group": "packing_handoff",
+      "workspace_slot": "formal_output",
+      "producer": "package"
+    }
+  ],
+  "ui": {
+    "shell": "streamlit-stable-shell:v1",
+    "tabs": [
+      {
+        "tab_id": "work",
+        "title": "项目与材料",
+        "sections": [
+          {
+            "section_id": "inputs",
+            "kind": "materials",
+            "binding_ids": [
+              "drafts_and_bl",
+              "customer_and_scope",
+              "purchase_orders",
+              "purchase_orders_manual",
+              "delivery_table",
+              "customs_master",
+              "packing_terms",
+              "factory_master",
+              "draft_bl"
+            ],
+            "actions": [
+              "open_input_directory"
+            ]
+          },
+          {
+            "section_id": "run",
+            "kind": "run_controls",
+            "binding_ids": [],
+            "actions": [
+              "preflight",
+              "run",
+              "retry",
+              "close_failed_run"
+            ]
+          }
+        ]
+      },
+      {
+        "tab_id": "results",
+        "title": "结果与审核",
+        "sections": [
+          {
+            "section_id": "candidate",
+            "kind": "candidate_deliverables",
+            "binding_ids": [
+              "review_report",
+              "final_workbooks",
+              "customs_workbooks",
+              "packing_handoff"
+            ],
+            "actions": [
+              "commit_candidate",
+              "discard_candidate"
+            ]
+          },
+          {
+            "section_id": "formal",
+            "kind": "formal_deliverables",
+            "binding_ids": [
+              "review_report",
+              "final_workbooks",
+              "customs_workbooks",
+              "packing_handoff"
+            ],
+            "actions": [
+              "open_output_directory"
+            ]
+          }
+        ]
+      },
+      {
+        "tab_id": "reports",
+        "title": "报告与说明",
+        "sections": [
+          {
+            "section_id": "user_report",
+            "kind": "user_report",
+            "binding_ids": [],
+            "actions": [
+              "open_report"
+            ]
+          },
+          {
+            "section_id": "diagnostics",
+            "kind": "machine_diagnostics",
+            "binding_ids": [],
+            "actions": [
+              "open_diagnostics"
+            ]
+          },
+          {
+            "section_id": "guide",
+            "kind": "guide",
+            "binding_ids": [],
+            "actions": []
+          }
+        ]
+      }
+    ]
+  },
+  "reports": {
+    "user_summary": true,
+    "user_detail": true,
+    "machine_diagnostics": true,
+    "run_history": true
+  },
+  "package_format": {
+    "format": "ldos-spec-package-zip:v1",
+    "extension": ".ldospkg",
+    "file_manifest": "package_files.sha256.json",
+    "file_manifest_contract": "ldos-package-files:v1",
+    "manifest_serialization": "utf8-json-stable-v1",
+    "manifest_scope": "all_regular_archive_files_except_manifest",
+    "manifest_identity": "sha256_exact_manifest_bytes",
+    "package_identity": "sha256_exact_ldospkg_bytes",
+    "rebuild_policy": "fixed_artifact_sha_plus_rebuildable_content_manifest",
+    "install_policy": "fixed_ldospkg_only_one_version_per_package_id",
+    "dependency_policy": "application_supplied_only"
+  },
+  "model_defaults": {
+    "max_tokens": 65536,
+    "model_temperatures": {
+      "kimi-k3.1-pro": 1
+    }
+  },
+  "handoffs": [
+    {
+      "deliverable_id": "packing_handoff",
+      "enabled_by": {
+        "option_id": "packing_handoff",
+        "value": "yes"
+      },
+      "target_package_id": "customer_product_packing_master"
+    }
+  ],
+  "run_options": [
+    {
+      "option_id": "review_report",
+      "label": "BL审核报告",
+      "help": "把提单和 Invoice、箱单、出货通知逐项核对，出一页审核报告。",
+      "default": "yes",
+      "choices": [
+        {
+          "value": "yes",
+          "label": "选",
+          "material_ids": [
+            "drafts_and_bl",
+            "customer_and_scope",
+            "draft_bl"
+          ],
+          "missing_effects": [
+            {
+              "material_ids": [
+                "draft_bl"
+              ],
+              "text": "没有放“待核对提单”：不能审核。"
+            },
+            {
+              "material_ids": [
+                "drafts_and_bl"
+              ],
+              "text": "没有放“已确认的Invoice和PL”：没有单据可以和提单对照，也出不了最终Invoice和PL。"
+            },
+            {
+              "material_ids": [
+                "customer_and_scope"
+              ],
+              "text": "没有放“内部出货通知（可选）”：运费预付还是到付这类只写在通知上的内容，没法核对。"
+            }
+          ]
+        },
+        {
+          "value": "no",
+          "label": "不选"
+        }
+      ]
+    },
+    {
+      "option_id": "final_workbooks",
+      "label": "最终Invoice和PL（客户）",
+      "help": "在原表上按提单改好表头，给客户用。",
+      "default": "yes",
+      "choices": [
+        {
+          "value": "yes",
+          "label": "选",
+          "material_ids": [
+            "drafts_and_bl",
+            "customer_and_scope",
+            "draft_bl"
+          ],
+          "missing_effects": [
+            {
+              "material_ids": [
+                "draft_bl"
+              ],
+              "text": "没有放“待核对提单”：最终Invoice和PL照出，表头不按提单改。"
+            },
+            {
+              "material_ids": [
+                "drafts_and_bl"
+              ],
+              "text": "没有放“已确认的Invoice和PL”：没有单据可以和提单对照，也出不了最终Invoice和PL。"
+            }
+          ]
+        },
+        {
+          "value": "no",
+          "label": "不选"
+        }
+      ]
+    },
+    {
+      "option_id": "customs_workbooks",
+      "label": "最终Invoice和PL（报关）",
+      "help": "给报关用的 Invoice 和箱单，箱单里带报关明细。选中后自动创建“订单交期管理表”文件夹，交期表选填。",
+      "default": "no",
+      "choices": [
+        {
+          "value": "yes",
+          "label": "选",
+          "material_ids": [
+            "drafts_and_bl",
+            "customer_and_scope",
+            "purchase_orders",
+            "purchase_orders_manual",
+            "delivery_table",
+            "customs_master",
+            "packing_terms",
+            "factory_master",
+            "draft_bl"
+          ],
+          "on_demand_material_ids": [
+            "delivery_table",
+            "purchase_orders"
+          ],
+          "missing_effects": [
+            {
+              "material_ids": [
+                "draft_bl"
+              ],
+              "text": "没有放“待核对提单”：最终Invoice和PL照出，表头不按提单改。"
+            },
+            {
+              "material_ids": [
+                "drafts_and_bl"
+              ],
+              "text": "没有放“已确认的Invoice和PL”：没有单据可以和提单对照，也出不了最终Invoice和PL。"
+            },
+            {
+              "material_ids": [
+                "customer_and_scope"
+              ],
+              "text": "没有放“内部出货通知（可选）”：看不出报关抬头、该按哪种价报关时，报关金额空着。"
+            },
+            {
+              "material_ids": [
+                "purchase_orders",
+                "purchase_orders_manual"
+              ],
+              "text": "没有放“采购订单”：报关型号先用箱单上的客户型号，包装方式可能空着，按采购价报关的货没有金额。"
+            },
+            {
+              "material_ids": [
+                "delivery_table"
+              ],
+              "text": "没有放“订单交期管理表”：箱单缺采购单号时，无法用交期表补查。采购单号齐全时可以留空。"
+            },
+            {
+              "material_ids": [
+                "customs_master"
+              ],
+              "text": "没有放“报关品名信息表”：报关品名、单位、海关编码、材质、用途、货源地空着。"
+            },
+            {
+              "material_ids": [
+                "packing_terms"
+              ],
+              "text": "没有放“打托类型对应表”：包装方式可能空着。"
+            },
+            {
+              "material_ids": [
+                "factory_master"
+              ],
+              "text": "没有放“工厂开票信息表”：箱单和采购订单都没有写工厂的货，工厂简称空着，报关时分不到抬头。"
+            }
+          ]
+        },
+        {
+          "value": "no",
+          "label": "不选"
+        }
+      ]
+    },
+    {
+      "option_id": "packing_handoff",
+      "label": "客户产品包装基础表更新",
+      "help": "从箱单取每箱、每托的装量、尺寸、重量，更新到客户基础表。",
+      "default": "no",
+      "choices": [
+        {
+          "value": "yes",
+          "label": "选",
+          "material_ids": [
+            "drafts_and_bl",
+            "customer_and_scope",
+            "factory_master",
+            "purchase_orders",
+            "purchase_orders_manual"
+          ],
+          "on_demand_material_ids": [
+            "purchase_orders"
+          ],
+          "missing_effects": [
+            {
+              "material_ids": [
+                "drafts_and_bl"
+              ],
+              "text": "没有放“已确认的Invoice和PL”：没有箱单，出不了客户产品包装基础表更新。"
+            }
+          ]
+        },
+        {
+          "value": "no",
+          "label": "不选"
+        }
+      ]
+    }
+  ]
+}

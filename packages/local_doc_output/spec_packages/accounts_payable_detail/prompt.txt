@@ -1,0 +1,6 @@
+初次识别｜根据原件提取本次新增付款明细
+
+只返回 JSON：{"decision":"request|no_new_request|uncertain","rows":[...],"stated_totals":[...],"issues":["..."]}。不要输出 Markdown。
+逐个覆盖当次独立付款区块。对照原件完成完整付款行；特别核对每笔款的收费归属、付款条件及是否重复计入。确有请款但部分字段未知，保留已识别的付款行，把具体疑点写入 issues。无新增请款才返回 no_new_request 和空 rows；这时 issues 只写一条给付款人员看的短句，80 字以内：这封邮件是什么（付款回单、补发票、差额说明等），是回单的写付款日期、收款方和金额，引用了旧请款的写旧请款的标题和日期，不写识别规则、步骤和英文词。
+当本封明确要求采用更新账单或更正原请款时，本次应输出更新后的收费，decision 为 request。区别仅补凭证、通知状态而未改变付款指示的邮件。
+本封与旧邮件有实际关联时，可一并返回 correction，用于原文复核未完成时暂存关系线索。scope 可为 whole_request、selected_charges、supplement、independent 或 uncertain，另给当前最外层正文逐字的 instruction_quote 和能定位的旧邮件题名、Message-ID 或被引旧原文（target_subject、target_message_id、target_body_quote）。已明确独立或补充也须给当前原话。仅见回复头或没有足以区分用途的原句时，不猜范围或补造摘录。更正对象、费用对应和生效范围仍由后续原文复核确定。

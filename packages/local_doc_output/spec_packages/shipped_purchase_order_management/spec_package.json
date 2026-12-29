@@ -1,0 +1,318 @@
+{
+  "contract_version": 2,
+  "package_id": "shipped_purchase_order_management",
+  "package_version": "0.4.5",
+  "display_name": "已出货采购订单管理表",
+  "required_kernel_contract": "phase-b-kernel:v1",
+  "required_kernel_capabilities": [
+    "ai.text.generate",
+    "workbook.materialize",
+    "workbook.render",
+    "outputs.atomic.publish",
+    "state.backup-replace-verify"
+  ],
+  "provided_business_capabilities": [
+    "shipped-po-management.document-data.prepare",
+    "shipped-po-management.cumulative.update",
+    "outputs.manual-save-backup.v1"
+  ],
+  "trust_model": {
+    "model": "trusted_local_package",
+    "filesystem": "assigned_workspace_only",
+    "network": "kernel_services_only",
+    "subprocess": "kernel_brokered_only"
+  },
+  "lifecycle": {
+    "mode": "cumulative_update",
+    "commit_policy": "backup_replace_verify",
+    "supports_user_recovery": true
+  },
+  "entrypoint": {
+    "factory": "__init__.py:create_spec_package",
+    "protocol": "phase-b-spec-package:v2"
+  },
+  "materials": [
+    {
+      "material_id": "shipping_documents",
+      "display_name": "PL／Invoice 出货单据",
+      "role": "update_input",
+      "required": false,
+      "min_count": 0,
+      "max_count": null,
+      "media_types": [
+        "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+        "application/vnd.ms-excel"
+      ],
+      "source_policy": "snapshot_read_only"
+    },
+    {
+      "material_id": "purchase_orders",
+      "display_name": "采购订单 PO",
+      "role": "update_input",
+      "required": false,
+      "min_count": 0,
+      "max_count": null,
+      "media_types": [
+        "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+        "application/vnd.ms-excel"
+      ],
+      "source_policy": "snapshot_read_only"
+    },
+    {
+      "material_id": "logistics_records",
+      "display_name": "物流出货记录表",
+      "role": "update_input",
+      "required": false,
+      "min_count": 0,
+      "max_count": 1,
+      "media_types": [
+        "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+        "application/vnd.ms-excel"
+      ],
+      "source_policy": "snapshot_read_only"
+    },
+    {
+      "material_id": "customs_type_reference",
+      "display_name": "报关公司抬头与类型对应表",
+      "role": "reference",
+      "required": false,
+      "min_count": 0,
+      "max_count": 1,
+      "media_types": [
+        "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+        "application/vnd.ms-excel"
+      ],
+      "source_policy": "snapshot_read_only"
+    },
+    {
+      "material_id": "payment_rule_reference",
+      "display_name": "付款条款和应付到期日计算对应表",
+      "role": "reference",
+      "required": false,
+      "min_count": 0,
+      "max_count": 1,
+      "media_types": [
+        "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+        "application/vnd.ms-excel"
+      ],
+      "source_policy": "snapshot_read_only"
+    },
+    {
+      "material_id": "historical_state_import",
+      "display_name": "历史状态导入",
+      "role": "current_state_import",
+      "required": false,
+      "min_count": 0,
+      "max_count": 1,
+      "media_types": [
+        "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"
+      ],
+      "source_policy": "snapshot_read_only"
+    }
+  ],
+  "material_ingress_policy": {
+    "policy_id": "phase-b-material-ingress:v1",
+    "max_bytes_per_material": 67108864,
+    "identity_algorithm": "sha256",
+    "mime_detection": "content_signature_only",
+    "snapshot_completion": "atomic_rename_after_source_snapshot_size_mime_sha256_match"
+  },
+  "workspace": {
+    "required_slots": [
+      "input_snapshot",
+      "reference_snapshot",
+      "current_state",
+      "backup",
+      "candidate",
+      "formal_output",
+      "report",
+      "diagnostic",
+      "history"
+    ],
+    "external_input_policy": "snapshot_read_only",
+    "formal_output_policy": "kernel_atomic_publish_only"
+  },
+  "state_artifact": {
+    "artifact_id": "current_state",
+    "format": "application/json",
+    "serialization": "utf8-json-stable-v1",
+    "producer": "kernel",
+    "workspace_slot": "current_state",
+    "backup_slot": "backup",
+    "history_slot": "history",
+    "identity_algorithm": "sha256",
+    "atomic_group": "business_state_commit"
+  },
+  "deliverables": [
+    {
+      "deliverable_id": "management_workbook",
+      "display_name": "已出货采购订单管理表",
+      "kind": "excel_workbook",
+      "required": true,
+      "formal": true,
+      "atomic_group": "business_state_commit",
+      "workspace_slot": "formal_output",
+      "producer": "package"
+    },
+    {
+      "deliverable_id": "profit_interface_workbook",
+      "display_name": "B_采购已出货订单报表",
+      "kind": "excel_workbook",
+      "required": true,
+      "formal": true,
+      "atomic_group": "business_state_commit",
+      "workspace_slot": "formal_output",
+      "producer": "package"
+    },
+    {
+      "deliverable_id": "user_detail_report",
+      "display_name": "用户详细报告",
+      "kind": "text_report",
+      "required": true,
+      "formal": false,
+      "atomic_group": "run_reports",
+      "workspace_slot": "report",
+      "producer": "package"
+    }
+  ],
+  "ui": {
+    "shell": "streamlit-stable-shell:v1",
+    "tabs": [
+      {
+        "tab_id": "work",
+        "title": "项目与材料",
+        "sections": [
+          {
+            "section_id": "inputs",
+            "kind": "materials",
+            "binding_ids": [
+              "shipping_documents",
+              "purchase_orders",
+              "logistics_records",
+              "customs_type_reference",
+              "payment_rule_reference",
+              "historical_state_import"
+            ],
+            "actions": [
+              "open_input_directory"
+            ]
+          },
+          {
+            "section_id": "run",
+            "kind": "run_controls",
+            "binding_ids": [],
+            "actions": [
+              "preflight",
+              "run",
+              "retry",
+              "close_failed_run"
+            ]
+          }
+        ]
+      },
+      {
+        "tab_id": "results",
+        "title": "本次结果与已保存文件",
+        "sections": [
+          {
+            "section_id": "candidate",
+            "kind": "candidate_deliverables",
+            "binding_ids": [
+              "management_workbook",
+              "profit_interface_workbook",
+              "user_detail_report"
+            ],
+            "actions": [
+              "commit_candidate",
+              "discard_candidate"
+            ]
+          },
+          {
+            "section_id": "formal",
+            "kind": "formal_deliverables",
+            "binding_ids": [
+              "management_workbook",
+              "profit_interface_workbook"
+            ],
+            "actions": [
+              "open_output_directory"
+            ]
+          }
+        ]
+      },
+      {
+        "tab_id": "history",
+        "title": "状态与恢复",
+        "sections": [
+          {
+            "section_id": "state_history",
+            "kind": "state_history",
+            "binding_ids": [
+              "current_state"
+            ],
+            "actions": []
+          },
+          {
+            "section_id": "backup_restore",
+            "kind": "backup_restore",
+            "binding_ids": [
+              "current_state"
+            ],
+            "actions": [
+              "recover"
+            ]
+          }
+        ]
+      },
+      {
+        "tab_id": "reports",
+        "title": "报告与处理记录",
+        "sections": [
+          {
+            "section_id": "user_report",
+            "kind": "user_report",
+            "binding_ids": [
+              "user_detail_report"
+            ],
+            "actions": [
+              "open_report"
+            ]
+          },
+          {
+            "section_id": "diagnostics",
+            "kind": "machine_diagnostics",
+            "binding_ids": [],
+            "actions": [
+              "open_diagnostics"
+            ]
+          },
+          {
+            "section_id": "guide",
+            "kind": "guide",
+            "binding_ids": [],
+            "actions": []
+          }
+        ]
+      }
+    ]
+  },
+  "reports": {
+    "user_summary": true,
+    "user_detail": true,
+    "machine_diagnostics": true,
+    "run_history": true
+  },
+  "package_format": {
+    "format": "ldos-spec-package-zip:v1",
+    "extension": ".ldospkg",
+    "file_manifest": "package_files.sha256.json",
+    "file_manifest_contract": "ldos-package-files:v1",
+    "manifest_serialization": "utf8-json-stable-v1",
+    "manifest_scope": "all_regular_archive_files_except_manifest",
+    "manifest_identity": "sha256_exact_manifest_bytes",
+    "package_identity": "sha256_exact_ldospkg_bytes",
+    "rebuild_policy": "fixed_artifact_sha_plus_rebuildable_content_manifest",
+    "install_policy": "fixed_ldospkg_only_one_version_per_package_id",
+    "dependency_policy": "application_supplied_only"
+  }
+}

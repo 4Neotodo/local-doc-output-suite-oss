@@ -1,0 +1,26 @@
+{
+  "schema_version": 1,
+  "package_id": "attendance_analysis",
+  "business_spec": "human_spec.md",
+  "period": "source_report_month",
+  "calendar_policy": "saved workspace calendar first, then immutable bundled calendar; missing target past-year only: public government search via kernel service, existing AI structures quoted evidence, independently enumerate complete annual clauses, reconcile every returned relevant national adjustment/extension and compare all effective windows/workdays; incomplete, conflicting or oversized search evidence cannot be cached, append-only atomic public cache under references/calendar-cache; failures preserve outputs and mark calendar-dependent judgments pending; no future prefetch, no model-memory calendar, no overwrites of existing annual files",
+  "identity": "employee_id_or_unambiguous_name_department",
+  "ambiguous_identity": "retain separate source blocks; affected identity and reason judgments remain pending",
+  "endpoint_policy": "per-cell role changes cannot create a trusted start or end; preserve source position and flag uncertainty",
+  "incomplete_reason_policy": "retain known bounds and raw interval; pending scope never grants an explanation",
+  "coverage_policy": "all source punch facts must be mapped; snapshot_ref and snapshot_refs identify individually verified single metadata cells; equal text or time values elsewhere never grant an exemption; uncovered positions fail with file/sheet/cell",
+  "hours": "intersect reliable start/end with 09:00-12:00 and 14:00-18:00; Decimal seconds",
+  "uncertain_hours": null,
+  "outputs": [
+    "打卡明细YYYY-MM.xlsx",
+    "考勤分析YYYY-MM.xlsx"
+  ],
+  "model_policy": {
+    "small_batch_chars": 50000,
+    "whole_file_group_chars": 18000,
+    "initial_effort": "low",
+    "review_effort": "high",
+    "bounded_source_review": 1,
+    "provider": "kernel_injected"
+  }
+}

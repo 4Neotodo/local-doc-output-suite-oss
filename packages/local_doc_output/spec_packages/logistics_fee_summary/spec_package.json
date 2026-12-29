@@ -1,0 +1,298 @@
+{
+  "contract_version": 2,
+  "package_id": "logistics_fee_summary",
+  "package_version": "0.1.1",
+  "display_name": "物流费用汇总",
+  "required_kernel_contract": "phase-b-kernel:v1",
+  "required_kernel_capabilities": [
+    "ai.text.generate",
+    "outputs.atomic.publish",
+    "state.backup-replace-verify",
+    "inputs.archive-root.v1",
+    "run.declared-options",
+    "run.options.on-demand"
+  ],
+  "provided_business_capabilities": [
+    "logistics-fee-summary.cumulative-update"
+  ],
+  "trust_model": {
+    "model": "trusted_local_package",
+    "filesystem": "assigned_workspace_only",
+    "network": "kernel_services_only",
+    "subprocess": "kernel_brokered_only"
+  },
+  "lifecycle": {
+    "mode": "cumulative_update",
+    "commit_policy": "backup_replace_verify",
+    "supports_user_recovery": true
+  },
+  "entrypoint": {
+    "factory": "__init__.py:create_spec_package",
+    "protocol": "phase-b-spec-package:v2"
+  },
+  "materials": [
+    {
+      "material_id": "archive_placeholder",
+      "display_name": "归档目录明细（自动读取设置中的归档根目录，无需在此添加文件）",
+      "role": "update_input",
+      "required": false,
+      "min_count": 0,
+      "max_count": null,
+      "media_types": [
+        "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"
+      ],
+      "source_policy": "snapshot_read_only"
+    }
+  ],
+  "material_ingress_policy": {
+    "policy_id": "phase-b-material-ingress:v1",
+    "max_bytes_per_material": 67108864,
+    "identity_algorithm": "sha256",
+    "mime_detection": "content_signature_only",
+    "snapshot_completion": "atomic_rename_after_source_snapshot_size_mime_sha256_match"
+  },
+  "workspace": {
+    "required_slots": [
+      "input_snapshot",
+      "current_state",
+      "backup",
+      "candidate",
+      "formal_output",
+      "report",
+      "diagnostic",
+      "history"
+    ],
+    "external_input_policy": "snapshot_read_only",
+    "formal_output_policy": "kernel_atomic_publish_only"
+  },
+  "state_artifact": {
+    "artifact_id": "current_state",
+    "format": "application/json",
+    "serialization": "utf8-json-stable-v1",
+    "producer": "kernel",
+    "workspace_slot": "current_state",
+    "backup_slot": "backup",
+    "history_slot": "history",
+    "identity_algorithm": "sha256",
+    "atomic_group": "business_state_commit"
+  },
+  "deliverables": [
+    {
+      "deliverable_id": "cumulative_detail_workbook",
+      "display_name": "物流费用累计汇总明细",
+      "kind": "excel_workbook",
+      "required": true,
+      "formal": true,
+      "atomic_group": "business_state_commit",
+      "workspace_slot": "formal_output",
+      "producer": "package"
+    },
+    {
+      "deliverable_id": "original_currency_workbook",
+      "display_name": "物流费用原币底表",
+      "kind": "excel_workbook",
+      "required": true,
+      "formal": true,
+      "atomic_group": "business_state_commit",
+      "workspace_slot": "formal_output",
+      "producer": "package"
+    },
+    {
+      "deliverable_id": "c_logistics_fee_workbook",
+      "display_name": "C_物流费用表",
+      "kind": "excel_workbook",
+      "required": true,
+      "formal": true,
+      "atomic_group": "business_state_commit",
+      "workspace_slot": "formal_output",
+      "producer": "package"
+    },
+    {
+      "deliverable_id": "user_detail_report",
+      "display_name": "用户详细报告",
+      "kind": "text_report",
+      "required": true,
+      "formal": false,
+      "atomic_group": "run_reports",
+      "workspace_slot": "report",
+      "producer": "package"
+    }
+  ],
+  "ui": {
+    "shell": "streamlit-stable-shell:v1",
+    "tabs": [
+      {
+        "tab_id": "work",
+        "title": "项目与材料",
+        "sections": [
+          {
+            "section_id": "inputs",
+            "kind": "materials",
+            "binding_ids": [
+              "archive_placeholder"
+            ],
+            "actions": [
+              "open_input_directory"
+            ]
+          },
+          {
+            "section_id": "run",
+            "kind": "run_controls",
+            "binding_ids": [],
+            "actions": [
+              "preflight",
+              "run",
+              "retry",
+              "close_failed_run"
+            ]
+          }
+        ]
+      },
+      {
+        "tab_id": "results",
+        "title": "候选与结果",
+        "sections": [
+          {
+            "section_id": "candidate",
+            "kind": "candidate_deliverables",
+            "binding_ids": [
+              "cumulative_detail_workbook",
+              "original_currency_workbook",
+              "c_logistics_fee_workbook",
+              "user_detail_report"
+            ],
+            "actions": [
+              "commit_candidate",
+              "discard_candidate"
+            ]
+          },
+          {
+            "section_id": "formal",
+            "kind": "formal_deliverables",
+            "binding_ids": [
+              "cumulative_detail_workbook",
+              "original_currency_workbook",
+              "c_logistics_fee_workbook"
+            ],
+            "actions": [
+              "open_output_directory"
+            ]
+          }
+        ]
+      },
+      {
+        "tab_id": "history",
+        "title": "状态与恢复",
+        "sections": [
+          {
+            "section_id": "state_history",
+            "kind": "state_history",
+            "binding_ids": [
+              "current_state"
+            ],
+            "actions": []
+          },
+          {
+            "section_id": "backup_restore",
+            "kind": "backup_restore",
+            "binding_ids": [
+              "current_state"
+            ],
+            "actions": [
+              "recover"
+            ]
+          }
+        ]
+      },
+      {
+        "tab_id": "reports",
+        "title": "报告与说明",
+        "sections": [
+          {
+            "section_id": "user_report",
+            "kind": "user_report",
+            "binding_ids": [
+              "user_detail_report"
+            ],
+            "actions": [
+              "open_report"
+            ]
+          },
+          {
+            "section_id": "diagnostics",
+            "kind": "machine_diagnostics",
+            "binding_ids": [],
+            "actions": [
+              "open_diagnostics"
+            ]
+          },
+          {
+            "section_id": "guide",
+            "kind": "guide",
+            "binding_ids": [],
+            "actions": []
+          }
+        ]
+      }
+    ]
+  },
+  "reports": {
+    "user_summary": true,
+    "user_detail": true,
+    "machine_diagnostics": true,
+    "run_history": true
+  },
+  "package_format": {
+    "format": "ldos-spec-package-zip:v1",
+    "extension": ".ldospkg",
+    "file_manifest": "package_files.sha256.json",
+    "file_manifest_contract": "ldos-package-files:v1",
+    "manifest_serialization": "utf8-json-stable-v1",
+    "manifest_scope": "all_regular_archive_files_except_manifest",
+    "manifest_identity": "sha256_exact_manifest_bytes",
+    "package_identity": "sha256_exact_ldospkg_bytes",
+    "rebuild_policy": "fixed_artifact_sha_plus_rebuildable_content_manifest",
+    "install_policy": "fixed_ldospkg_only_one_version_per_package_id",
+    "dependency_policy": "application_supplied_only"
+  },
+  "archive_output_copy": {
+    "folder_name": "汇总"
+  },
+  "user_guide": "1. 归档与汇总各自做什么：归档按月整理各物流功能用过的原单、参考资料和正式输出，只负责搬对、不丢文件；汇总只认归档目录里现有的明细，增量更新《物流费用累计汇总明细》《物流费用原币底表》和《C_物流费用表》三张表。\n2. 首次准备：在“设置 → 归档根目录”填写并保存归档根目录（各功能共用，一个归档根目录只由一个工作区汇总）。\n3. 日常步骤：上游物流功能保存后，在其“结果”页点“归档”；再启用本功能，打开“工作”页点击“点我干活”，有新外币时按提示填写汇率。\n4. 核对并保存：先看检查页摘要与提示（重要提示排在前面）并核对三张表，确认无误再点“确认并保存”；需修改明细时先点“放弃本次结果”。\n5. 改数与删明细：要改数只改归档目录里的明细并保存，改完再运行汇总；不要手改三张输出表（下次保存会被覆盖）。移出或删掉明细后，下次汇总会自动删去对应行，C 表会给删光的票写五项 0。\n6. 交给 下游汇总系统：每次运行只要 C 表有票，都请从应用“结果”页取出本次保存的《C_物流费用表.xlsx》交给 下游汇总系统（C 表无票时不用交）；漏交时按保存时间把漏交及之后的 C 表依次补交。\n7. 完整说明：各来源改数位置、同名冲突、重填汇率及恢复旧版本等详细步骤，请查看应用安装文件夹“功能指南包\\16_物流费用汇总”里的图文指南和详细使用说明。",
+  "run_options": [
+    {
+      "option_id": "c_export_scope",
+      "label": "C 表导出范围",
+      "help": "选择《C_物流费用表.xlsx》导出的发票范围。日常选“本次涉及的票”；恢复旧版本或需要全量更新时选“全部票”。",
+      "control": "select",
+      "default": "involved",
+      "choices": [
+        {
+          "value": "involved",
+          "label": "本次涉及的票"
+        },
+        {
+          "value": "all",
+          "label": "全部票"
+        }
+      ]
+    },
+    {
+      "option_id": "refill_exchange_rates",
+      "label": "重填汇率",
+      "help": "勾选后将按明细文件和外币列出已有现行汇率，仅填写需要修改的项，留空不改。",
+      "control": "checkbox",
+      "default": "no",
+      "choices": [
+        {
+          "value": "no",
+          "label": "不重填"
+        },
+        {
+          "value": "yes",
+          "label": "重填汇率"
+        }
+      ]
+    }
+  ]
+}

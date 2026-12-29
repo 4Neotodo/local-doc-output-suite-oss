@@ -1,0 +1,1169 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "monthly-trucking-candidate:v2",
+  "title": "月结拖车费核对｜候选数据",
+  "description": "一次运行的中间数据（basis_rule_spec §7）。明细表、请款单只从它渲染。金额是十进制字符串；v 是按 ref 回读后的展示值，null 表示原单没有或无法核对。",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "batch",
+    "files",
+    "rules",
+    "rule_issues",
+    "shipment",
+    "bills",
+    "rows",
+    "shared_fees",
+    "notices"
+  ],
+  "$defs": {
+    "ref": {
+      "type": "string",
+      "minLength": 3,
+      "description": "位置引用，见 facts.py：F2!工作表!K9、F2!工作表!K9#批注、F2!工作表!9、F5!第1页!3、F6!段落!4、F6!表格1!R2C3"
+    },
+    "money": {
+      "type": "string",
+      "pattern": "^-?[0-9]+(\\.[0-9]+)?$"
+    },
+    "sourced": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "v": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "ref": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/ref"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      },
+      "required": [
+        "v",
+        "ref"
+      ],
+      "description": "回读值与出处"
+    },
+    "sourced_money": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "v": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/money"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "ref": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/ref"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      },
+      "required": [
+        "v",
+        "ref"
+      ]
+    },
+    "currency": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "v": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "description": "币种规范写法，如 CNY、USD；账单未写币种的识别时记 CNY 并标 assumed"
+        },
+        "ref": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/ref"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "assumed": {
+          "type": "boolean",
+          "description": "账单完全没写币种、按人民币处理（[U，2026-11-19 裁决]）"
+        }
+      },
+      "required": [
+        "v",
+        "ref"
+      ]
+    },
+    "text_ref": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "text": {
+          "type": "string"
+        },
+        "ref": {
+          "$ref": "#/$defs/ref"
+        }
+      },
+      "required": [
+        "text",
+        "ref"
+      ]
+    },
+    "review": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "ok": {
+          "type": "boolean"
+        },
+        "opinion": {
+          "type": "string",
+          "description": "ok 为真时为空"
+        },
+        "rules": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "expected": {"type": "number"},
+        "missing": {"type": "array", "items": {"type": "string"}},
+        "point": {"type": "string", "description": "规则未明、规则冲突或资料差异要确认的短语"},
+        "place": {"oneOf": [{"type": "string"}, {"type": "array", "items": {"type": "string"}}]},
+        "tags": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        }
+      },
+      "required": [
+        "ok",
+        "opinion",
+        "rules",
+        "tags"
+      ]
+    },
+    "fee": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "fee_id": {
+          "type": "string",
+          "description": "账单内稳定编号，如 F2.r1.f1"
+        },
+        "no_tax": {"type": "boolean"},
+        "item": {
+          "type": "string",
+          "description": "原费用名称"
+        },
+        "col": {
+          "enum": [
+            "拖车费",
+            "过磅费",
+            "报关费",
+            "打单／约柜费",
+            "杂费",
+            "其他费用"
+          ]
+        },
+        "amount": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/money"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "原金额；出处无法核对时为 null"
+        },
+        "amount_ref": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/ref"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "currency": {
+          "$ref": "#/$defs/currency"
+        },
+        "shared_group": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "description": "共享费分组编号（shared_fees.group_id）；只在承载行出现"
+        },
+        "included": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "parts": {
+                "type": "string"
+              },
+              "basis_ref": {
+                "$ref": "#/$defs/ref"
+              },
+              "basis_text": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "parts",
+              "basis_ref",
+              "basis_text"
+            ]
+          }
+        },
+        "review": {
+          "$ref": "#/$defs/review"
+        }
+      },
+      "required": [
+        "fee_id",
+        "item",
+        "col",
+        "amount",
+        "amount_ref",
+        "currency",
+        "shared_group",
+        "included",
+        "review"
+      ]
+    },
+    "allocation": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "fee_id": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "description": "单项金额有据时为费用编号；只明确了类别总额时为 null，fee_ids 保留所覆盖的原费。"
+        },
+        "payer": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "description": "付款抬头简称；来源没有时为 null，不猜"
+        },
+        "share_note": {
+          "type": "string",
+          "description": "本项或本类我方金额的分摊依据"
+        },
+        "amount": {
+          "$ref": "#/$defs/money"
+        },
+        "payee": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "description": "收款方简称"
+        },
+        "account": {
+          "type": [
+            "integer",
+            "null"
+          ],
+          "description": "bills[].accounts[].index；对应关系不明时为 null"
+        },
+        "candidates": {
+          "type": "array",
+          "items": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "description": "本来源账单中的候选账户，依原单顺序；只有确认账户时才填写 account。"
+        },
+        "scope_id": {
+          "type": "string"
+        },
+        "scope": {
+          "enum": [
+            "报关",
+            "非报关",
+            "私付杂费"
+          ]
+        },
+        "currency": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "fee_ids": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "source": {
+          "enum": [
+            "明示",
+            "默认"
+          ]
+        },
+        "mode": {
+          "enum": [
+            "指定",
+            "唯一",
+            "同类多户",
+            "待指定"
+          ]
+        }
+      },
+      "required": [
+        "fee_id",
+        "payer",
+        "share_note",
+        "amount",
+        "payee",
+        "account",
+        "candidates",
+        "scope_id",
+        "scope",
+        "currency",
+        "fee_ids",
+        "source",
+        "mode"
+      ]
+    },
+    "row": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "row_id": {
+          "type": "string",
+          "description": "如 F2.r1"
+        },
+        "bill_id": {
+          "type": "string"
+        },
+        "source_row": {
+          "$ref": "#/$defs/ref"
+        },
+        "fields": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "invoice": {
+              "$ref": "#/$defs/sourced"
+            },
+            "order": {
+              "$ref": "#/$defs/sourced"
+            },
+            "container": {
+              "$ref": "#/$defs/sourced"
+            },
+            "container_type": {
+              "$ref": "#/$defs/sourced"
+            },
+            "carrier": {
+              "$ref": "#/$defs/sourced"
+            },
+            "load_address": {
+              "$ref": "#/$defs/sourced"
+            },
+            "port": {
+              "$ref": "#/$defs/sourced"
+            },
+            "load_date": {
+              "$ref": "#/$defs/sourced"
+            },
+            "goods": {
+              "$ref": "#/$defs/sourced"
+            },
+            "weight": {
+              "$ref": "#/$defs/sourced"
+            },
+            "weight_unit": {
+              "$ref": "#/$defs/sourced"
+            },
+            "invoice_note": {
+              "$ref": "#/$defs/sourced"
+            },
+            "declaration": {
+              "$ref": "#/$defs/sourced"
+            }
+          },
+          "description": "明细表第一部分各字段；原单没有的键不写"
+        },
+        "subtotal": {
+          "$ref": "#/$defs/sourced_money"
+        },
+        "fees": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/fee"
+          }
+        },
+        "extra": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "name": {
+                "type": "string"
+              },
+              "v": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "ref": {
+                "$ref": "#/$defs/ref"
+              }
+            },
+            "required": [
+              "name",
+              "v",
+              "ref"
+            ]
+          }
+        },
+        "remarks": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/text_ref"
+          }
+        },
+        "shipment": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "status": {
+              "enum": [
+                "对应",
+                "候选",
+                "未对应"
+              ]
+            },
+            "why": {
+              "type": "string"
+            },
+            "matches": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "additionalProperties": false,
+                "properties": {
+                  "row_ref": {
+                    "$ref": "#/$defs/ref"
+                  },
+                  "values": {
+                    "type": "array",
+                    "items": {
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    }
+                  }
+                },
+                "required": [
+                  "row_ref",
+                  "values"
+                ],
+                "description": "values 与 shipment.columns 一一对应"
+              }
+            },
+            "salesperson": {
+              "$ref": "#/$defs/sourced"
+            },
+            "load_date": {
+              "$ref": "#/$defs/sourced"
+            },
+            "order_match": {"enum": ["相同", "部分相同"]},
+            "payer_conflict": {"type": "string"},
+            "external_factory": {
+              "$ref": "#/$defs/sourced"
+            },
+            "invoice": {
+              "$ref": "#/$defs/sourced"
+            },
+            "pi": {
+              "$ref": "#/$defs/sourced"
+            },
+            "container": {
+              "$ref": "#/$defs/sourced"
+            }
+          },
+          "required": [
+            "status",
+            "why",
+            "matches",
+            "salesperson",
+            "load_date"
+          ]
+        },
+        "payers": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "short": {
+                "type": "string"
+              },
+              "ref": {
+                "$ref": "#/$defs/ref"
+              },
+              "raw": {
+                "type": "string"
+              },
+              "rule": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "short",
+              "ref"
+            ]
+          }
+        },
+        "allocations": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/allocation"
+          }
+        },
+        "row_opinion": {
+          "type": "string"
+        },
+        "conclusion": {
+          "enum": [
+            "OK",
+            "NO"
+          ]
+        },
+        "opinion": {
+          "type": "string",
+          "description": "行内各项意见与行级意见合并，多项分行；OK 时为空"
+        },
+        "scopes": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/scope"
+          }
+        },
+        "instructions": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/instruction"
+          }
+        }
+      },
+      "required": [
+        "row_id",
+        "bill_id",
+        "source_row",
+        "fields",
+        "subtotal",
+        "fees",
+        "extra",
+        "remarks",
+        "shipment",
+        "payers",
+        "allocations",
+        "row_opinion",
+        "conclusion",
+        "opinion",
+        "scopes"
+      ]
+    },
+    "scope": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "scope_id": {
+          "type": "string"
+        },
+        "scope": {
+          "enum": [
+            "报关",
+            "非报关",
+            "私付杂费"
+          ]
+        },
+        "currency": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "fee_ids": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "original": {
+          "$ref": "#/$defs/money"
+        },
+        "ours": {
+          "$ref": "#/$defs/money"
+        },
+        "external": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/money"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "difference": {
+          "$ref": "#/$defs/money"
+        },
+        "parent_scope": {
+          "enum": [
+            "报关",
+            "非报关"
+          ],
+          "description": "私付杂费所属原类别，用于已含私付款的明示总额扣回。"
+        }
+      },
+      "required": [
+        "scope_id",
+        "scope",
+        "currency",
+        "fee_ids",
+        "original",
+        "ours",
+        "external",
+        "difference"
+      ]
+    },
+    "instruction": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "scope": {
+          "enum": [
+            "报关",
+            "非报关"
+          ]
+        },
+        "fee_id": {
+          "type": "string"
+        },
+        "currency": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "payer": {
+          "type": "string"
+        },
+        "party_text": {
+          "type": "string"
+        },
+        "external": {
+          "type": "boolean"
+        },
+        "private": {
+          "type": "boolean"
+        },
+        "amount": {
+          "$ref": "#/$defs/money"
+        },
+        "ref": {
+          "$ref": "#/$defs/ref"
+        },
+        "quote": {
+          "type": "string"
+        },
+        "account": {
+          "anyOf": [
+            {
+              "type": "integer",
+              "minimum": 0
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "payee": {
+          "type": "string"
+        },
+        "includes_private": {
+          "type": "boolean"
+        },
+        "includes_private_quote": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "scope",
+        "ref"
+      ]
+    }
+  },
+  "properties": {
+    "schema_version": {
+      "const": "monthly-trucking-candidate:v2"
+    },
+    "batch": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "batch_id": {
+          "type": "string"
+        },
+        "generated_at": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "spec_version": {
+          "type": "string"
+        },
+        "basis": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "status": {
+              "enum": [
+                "复用",
+                "重新整理",
+                "无基础档"
+              ]
+            },
+            "key": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "models": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "additionalProperties": false,
+                "properties": {
+                  "step": {
+                    "enum": [
+                      "起稿",
+                      "审稿定稿"
+                    ]
+                  },
+                  "model": {
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "step",
+                  "model"
+                ]
+              }
+            }
+          },
+          "required": [
+            "status",
+            "key",
+            "models"
+          ]
+        }
+      },
+      "required": [
+        "batch_id",
+        "generated_at",
+        "spec_version",
+        "basis"
+      ]
+    },
+    "files": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "file_id": {
+            "type": "string"
+          },
+          "material_id": {
+            "type": "string"
+          },
+          "source_name": {
+            "type": "string"
+          },
+          "sha256": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{64}$"
+          },
+          "role": {
+            "enum": [
+              "月结账单",
+              "出货记录",
+              "基础档",
+              "忽略",
+              "未输出"
+            ]
+          },
+          "ignored_reason": {
+            "type": [
+              "string",
+              "null"
+            ]
+          }
+        },
+        "required": [
+          "file_id",
+          "material_id",
+          "source_name",
+          "sha256",
+          "role",
+          "ignored_reason"
+        ]
+      }
+    },
+    "rules": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "kind": {
+            "type": "string"
+          },
+          "fee": {
+            "type": "string"
+          },
+          "scope": {
+            "type": "string"
+          },
+          "standard": {
+            "type": "string"
+          },
+          "relations": {
+            "type": "string"
+          },
+          "needs": {
+            "type": "string"
+          },
+          "refs": {
+            "type": "array",
+            "items": {
+              "$ref": "#/$defs/ref"
+            }
+          },
+          "unresolved": {
+            "type": "string"
+          },
+          "source_check": {
+            "enum": [
+              "通过",
+              "出处待复核"
+            ]
+          }
+        },
+        "required": [
+          "id",
+          "kind",
+          "fee",
+          "scope",
+          "standard",
+          "relations",
+          "needs",
+          "refs",
+          "unresolved",
+          "source_check"
+        ]
+      }
+    },
+    "rule_issues": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "type": {
+            "enum": [
+              "源冲突",
+              "源信息不足"
+            ]
+          },
+          "text": {
+            "type": "string"
+          },
+          "rules": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "refs": {
+            "type": "array",
+            "items": {
+              "$ref": "#/$defs/ref"
+            }
+          }
+        },
+        "required": [
+          "type",
+          "text",
+          "rules",
+          "refs"
+        ]
+      }
+    },
+    "shipment": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "file_id": {
+          "type": "string"
+        },
+        "columns": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "description": "出货记录原字段、原顺序"
+        }
+      },
+      "required": [
+        "file_id",
+        "columns"
+      ]
+    },
+    "bills": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "bill_id": {
+            "type": "string"
+          },
+          "file_id": {
+            "type": "string"
+          },
+          "vendor": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "short": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "short_ref": {
+                "anyOf": [
+                  {
+                    "$ref": "#/$defs/ref"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "full": {
+                "$ref": "#/$defs/sourced"
+              }
+            },
+            "required": [
+              "short",
+              "short_ref",
+              "full"
+            ]
+          },
+          "period": {
+            "$ref": "#/$defs/sourced"
+          },
+          "currency": {
+            "$ref": "#/$defs/currency"
+          },
+          "total": {
+            "$ref": "#/$defs/sourced_money"
+          },
+          "computed_total": {
+            "$ref": "#/$defs/money"
+          },
+          "notes": {
+            "type": "array",
+            "items": {
+              "$ref": "#/$defs/text_ref"
+            }
+          },
+          "accounts": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "properties": {
+                "index": {
+                  "type": "integer",
+                  "minimum": 0
+                },
+                "payee": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "name": {
+                  "$ref": "#/$defs/sourced"
+                },
+                "bank": {
+                  "$ref": "#/$defs/sourced"
+                },
+                "number": {
+                  "$ref": "#/$defs/sourced"
+                },
+                "private": {"type": "boolean"},
+                "covers": {
+                  "$ref": "#/$defs/sourced"
+                },
+                "kind": {
+                  "enum": [
+                    "拖车",
+                    "报关",
+                    null
+                  ],
+                  "description": "账单把账户分成拖车类、报关类时由模型标出；输出用模板标签“拖车及非报关部分”“报关”"
+                }
+              },
+              "required": [
+                "index",
+                "payee",
+                "name",
+                "bank",
+                "number",
+                "covers"
+              ]
+            }
+          },
+          "to": {
+            "$ref": "#/$defs/sourced"
+          }
+        },
+        "required": [
+          "bill_id",
+          "file_id",
+          "vendor",
+          "period",
+          "currency",
+          "total",
+          "computed_total",
+          "notes",
+          "accounts"
+        ]
+      }
+    },
+    "rows": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/row"
+      }
+    },
+    "shared_fees": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "group_id": {
+            "type": "string"
+          },
+          "fee_id": {
+            "type": "string"
+          },
+          "rows": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "basis_ref": {
+            "$ref": "#/$defs/ref"
+          },
+          "basis_text": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "group_id",
+          "fee_id",
+          "rows",
+          "basis_ref",
+          "basis_text"
+        ]
+      }
+    },
+    "notices": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "level": {
+            "enum": [
+              "重要",
+              "一般"
+            ]
+          },
+          "title": {
+            "type": "string"
+          },
+          "text": {
+            "type": "string"
+          },
+          "action": {
+            "type": "string"
+          },
+          "refs": {
+            "type": "array",
+            "items": {
+              "$ref": "#/$defs/ref"
+            }
+          }
+        },
+        "required": [
+          "level",
+          "text",
+          "refs"
+        ]
+      }
+    }
+  }
+}

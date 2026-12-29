@@ -1,0 +1,8 @@
+{
+  "app_id": "local-doc-output-app",
+  "app_version": "0.4.1",
+  "bundle_format": "python-package-directory:v1",
+  "destructive_ownership": "exact-sentinel-root-only",
+  "kernel_version": "0.1.1",
+  "schema_version": "ldos-application-bundle-identity:v1"
+}

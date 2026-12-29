@@ -1,0 +1,263 @@
+{
+  "contract_version": 2,
+  "package_id": "purchasing_pl_output",
+  "package_version": "0.1.1",
+  "display_name": "采购用PL输出",
+  "user_guide": "1. 在“设置”中填写采购用PL指定文件夹。不要选应用的保存位置，也不要与来源文件夹相同或互相包含。需要分拣时，另填来源文件夹和扫描起始日期。\n2. 点“导入”或手动添加出货箱单。分柜的几张表可以放在同一个工作簿；同一发票号分成几个文件的，请先合到一个工作簿。\n3. 开始后查看清单。新文件同票内容不同时，从“检查工作区”打开输入文件夹，移走不要的版本后再处理，不动来源原件。要更换已输出的版本，勾选替换再处理。\n4. 确认并保存后，只有采购用PL放进指定文件夹。没放完时到“结果”页查看原因并点“重新放入”。\n5. 采购请把已出货采购订单管理表的PL来源改为指定文件夹，起始日期填启用日。以前导入过原版PL的票，再导入去掉客户信息的采购版时，会按发票号覆盖，不会重复计算出货。",
+  "required_kernel_contract": "phase-b-kernel:v1",
+  "required_kernel_capabilities": [
+    "ai.text.generate",
+    "workbook.materialize",
+    "workbook.render",
+    "outputs.atomic.publish",
+    "state.backup-replace-verify",
+    "materials.editable-workbook",
+    "outputs.source-documents",
+    "outputs.multiple-files-per-deliverable",
+    "run.declared-options",
+    "outputs.distribution-folder.v1"
+  ],
+  "provided_business_capabilities": [
+    "purchasing-pl.output"
+  ],
+  "trust_model": {
+    "model": "trusted_local_package",
+    "filesystem": "assigned_workspace_only",
+    "network": "kernel_services_only",
+    "subprocess": "kernel_brokered_only"
+  },
+  "lifecycle": {
+    "mode": "cumulative_update",
+    "commit_policy": "backup_replace_verify",
+    "supports_user_recovery": true
+  },
+  "entrypoint": {
+    "factory": "__init__.py:create_spec_package",
+    "protocol": "phase-b-spec-package:v2"
+  },
+  "materials": [
+    {
+      "material_id": "pl_files",
+      "display_name": "我方出货箱单PL（含发票箱单合一，不含工厂箱单）",
+      "role": "update_input",
+      "required": false,
+      "min_count": 0,
+      "max_count": null,
+      "media_types": [
+        "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+        "application/vnd.ms-excel"
+      ],
+      "source_policy": "snapshot_read_only"
+    }
+  ],
+  "material_ingress_policy": {
+    "policy_id": "phase-b-material-ingress:v1",
+    "max_bytes_per_material": 67108864,
+    "identity_algorithm": "sha256",
+    "mime_detection": "content_signature_only",
+    "snapshot_completion": "atomic_rename_after_source_snapshot_size_mime_sha256_match"
+  },
+  "workspace": {
+    "required_slots": [
+      "input_snapshot",
+      "reference_snapshot",
+      "current_state",
+      "backup",
+      "candidate",
+      "formal_output",
+      "report",
+      "diagnostic",
+      "history"
+    ],
+    "external_input_policy": "snapshot_read_only",
+    "formal_output_policy": "kernel_atomic_publish_only"
+  },
+  "state_artifact": {
+    "artifact_id": "current_state",
+    "format": "application/json",
+    "serialization": "utf8-json-stable-v1",
+    "producer": "kernel",
+    "workspace_slot": "current_state",
+    "backup_slot": "backup",
+    "history_slot": "history",
+    "identity_algorithm": "sha256",
+    "atomic_group": "business_state_commit"
+  },
+  "deliverables": [
+    {
+      "deliverable_id": "purchasing_pl",
+      "display_name": "采购用PL",
+      "kind": "source_document",
+      "required": false,
+      "formal": true,
+      "atomic_group": "business_state_commit",
+      "workspace_slot": "formal_output",
+      "producer": "package"
+    },
+    {
+      "deliverable_id": "pl_register",
+      "display_name": "采购用PL清单",
+      "kind": "excel_workbook",
+      "required": true,
+      "formal": true,
+      "atomic_group": "business_state_commit",
+      "workspace_slot": "formal_output",
+      "producer": "package"
+    }
+  ],
+  "ui": {
+    "shell": "streamlit-stable-shell:v1",
+    "tabs": [
+      {
+        "tab_id": "work",
+        "title": "项目与材料",
+        "sections": [
+          {
+            "section_id": "inputs",
+            "kind": "materials",
+            "binding_ids": [
+              "pl_files"
+            ],
+            "actions": [
+              "open_input_directory"
+            ]
+          },
+          {
+            "section_id": "run",
+            "kind": "run_controls",
+            "binding_ids": [],
+            "actions": [
+              "preflight",
+              "run",
+              "retry",
+              "close_failed_run"
+            ]
+          }
+        ]
+      },
+      {
+        "tab_id": "results",
+        "title": "本次结果与已保存文件",
+        "sections": [
+          {
+            "section_id": "candidate",
+            "kind": "candidate_deliverables",
+            "binding_ids": [
+              "purchasing_pl",
+              "pl_register"
+            ],
+            "actions": [
+              "commit_candidate",
+              "discard_candidate"
+            ]
+          },
+          {
+            "section_id": "formal",
+            "kind": "formal_deliverables",
+            "binding_ids": [
+              "purchasing_pl",
+              "pl_register"
+            ],
+            "actions": [
+              "open_output_directory"
+            ]
+          }
+        ]
+      },
+      {
+        "tab_id": "history",
+        "title": "状态与恢复",
+        "sections": [
+          {
+            "section_id": "state_history",
+            "kind": "state_history",
+            "binding_ids": [
+              "current_state"
+            ],
+            "actions": []
+          },
+          {
+            "section_id": "backup_restore",
+            "kind": "backup_restore",
+            "binding_ids": [
+              "current_state"
+            ],
+            "actions": [
+              "recover"
+            ]
+          }
+        ]
+      },
+      {
+        "tab_id": "reports",
+        "title": "报告与处理记录",
+        "sections": [
+          {
+            "section_id": "user_report",
+            "kind": "user_report",
+            "binding_ids": [],
+            "actions": [
+              "open_report"
+            ]
+          },
+          {
+            "section_id": "diagnostics",
+            "kind": "machine_diagnostics",
+            "binding_ids": [],
+            "actions": [
+              "open_diagnostics"
+            ]
+          },
+          {
+            "section_id": "guide",
+            "kind": "guide",
+            "binding_ids": [],
+            "actions": []
+          }
+        ]
+      }
+    ]
+  },
+  "reports": {
+    "user_summary": true,
+    "user_detail": true,
+    "machine_diagnostics": true,
+    "run_history": true
+  },
+  "package_format": {
+    "format": "ldos-spec-package-zip:v1",
+    "extension": ".ldospkg",
+    "file_manifest": "package_files.sha256.json",
+    "file_manifest_contract": "ldos-package-files:v1",
+    "manifest_serialization": "utf8-json-stable-v1",
+    "manifest_scope": "all_regular_archive_files_except_manifest",
+    "manifest_identity": "sha256_exact_manifest_bytes",
+    "package_identity": "sha256_exact_ldospkg_bytes",
+    "rebuild_policy": "fixed_artifact_sha_plus_rebuildable_content_manifest",
+    "install_policy": "fixed_ldospkg_only_one_version_per_package_id",
+    "dependency_policy": "application_supplied_only"
+  },
+  "output_distribution": {
+    "deliverable_id": "purchasing_pl",
+    "label": "采购用PL指定文件夹"
+  },
+  "run_options": [
+    {
+      "option_id": "replace_existing",
+      "label": "用这次的替换已输出的同一发票号PL",
+      "help": "仅在确认要更换以前输出的同一票时勾选。",
+      "default": "off",
+      "control": "checkbox",
+      "choices": [
+        {
+          "value": "off",
+          "label": "不替换"
+        },
+        {
+          "value": "on",
+          "label": "替换"
+        }
+      ]
+    }
+  ]
+}

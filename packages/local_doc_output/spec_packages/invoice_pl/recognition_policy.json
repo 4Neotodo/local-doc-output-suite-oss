@@ -1,0 +1,9 @@
+{
+  "policy": "invoice-pl-adaptive:v1",
+  "mode": "adaptive",
+  "joint_input_chars": 50000,
+  "group_input_chars": 18000,
+  "second_read": true,
+  "initial_effort": "low",
+  "review_effort": "high"
+}

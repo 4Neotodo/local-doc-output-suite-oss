@@ -1,0 +1,45 @@
+{
+  "policy": "factory-invoice-contract:v2",
+  "invoice_valid_column_range": "A:K",
+  "invoice_max_column_index": 11,
+  "reask_max_attempts": 2,
+  "subcent_amount_mode": "round_half_up",
+  "quantity_mismatch_mode": "use_declaration",
+  "context_window_rows": {
+    "before": 20,
+    "after": 15
+  },
+  "date_offsets_days": {
+    "contract_date": -45,
+    "delivery_date": -3
+  },
+  "default_signing_place": "示例签约地",
+  "max_concurrency": 8,
+  "stages": {
+    "ledger_structure": {
+      "reasoning_effort": "low",
+      "thinking_policy": "omit",
+      "timeout_seconds": 120
+    },
+    "ledger_rows": {
+      "reasoning_effort": "medium",
+      "thinking_policy": "omit",
+      "timeout_seconds": 180
+    },
+    "declaration": {
+      "reasoning_effort": "medium",
+      "thinking_policy": "omit",
+      "timeout_seconds": 180
+    },
+    "relate": {
+      "reasoning_effort": "medium",
+      "thinking_policy": "omit",
+      "timeout_seconds": 180
+    },
+    "reask": {
+      "reasoning_effort": "high",
+      "thinking_policy": "omit",
+      "timeout_seconds": 180
+    }
+  }
+}

@@ -1,0 +1,373 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "factory-contract-candidate:v2",
+  "title": "Factory Invoice Contract & Delivery Candidate Data",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "batch",
+    "groups",
+    "unassigned",
+    "notices",
+    "blocked"
+  ],
+  "properties": {
+    "schema_version": {
+      "const": "factory-contract-candidate:v2"
+    },
+    "blocked": {
+      "type": "boolean"
+    },
+    "block_reason": {
+      "type": ["string", "null"]
+    },
+    "batch": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "inputs",
+        "selected_row_count",
+        "selected_row_locations",
+        "non_uppercase_y_markers",
+        "stage_seconds",
+        "provider_calls"
+      ],
+      "properties": {
+        "inputs": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["source_name", "sha256", "material_id", "role"],
+            "properties": {
+              "source_name": { "type": "string", "minLength": 1 },
+              "sha256": { "type": "string", "pattern": "^[0-9a-f]{64}$" },
+              "material_id": { "type": "string", "minLength": 1 },
+              "role": { "type": "string", "minLength": 1 }
+            }
+          }
+        },
+        "selected_row_count": { "type": "integer", "minimum": 0 },
+        "selected_row_locations": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["source_name", "sheet", "row", "cell"],
+            "properties": {
+              "source_name": { "type": "string", "minLength": 1 },
+              "sheet": { "type": "string", "minLength": 1 },
+              "row": { "type": "integer", "minimum": 1 },
+              "cell": { "type": "string", "minLength": 2 },
+              "contract_no_hint": { "type": ["string", "null"] }
+            }
+          }
+        },
+        "non_uppercase_y_markers": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["source_name", "sheet", "row", "cell", "raw_value"],
+            "properties": {
+              "source_name": { "type": "string", "minLength": 1 },
+              "sheet": { "type": "string", "minLength": 1 },
+              "row": { "type": "integer", "minimum": 1 },
+              "cell": { "type": "string", "minLength": 2 },
+              "raw_value": { "type": "string" }
+            }
+          }
+        },
+        "stage_seconds": {
+          "type": "object",
+          "additionalProperties": { "type": "number", "minimum": 0 }
+        },
+        "provider_calls": {
+          "type": "object",
+          "additionalProperties": { "type": "integer", "minimum": 0 }
+        }
+      }
+    },
+    "groups": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "group_id",
+          "output_filename",
+          "contract_no",
+          "supplier",
+          "buyer",
+          "signing_place",
+          "signing_date",
+          "delivery_date",
+          "declaration_date",
+          "lines",
+          "totals",
+          "origin_check"
+        ],
+        "properties": {
+          "group_id": { "type": "string", "minLength": 1 },
+          "output_filename": { "type": "string", "minLength": 1 },
+          "contract_no": { "$ref": "#/$defs/fieldValue" },
+          "supplier": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["short_name", "name", "address"],
+            "properties": {
+              "short_name": { "type": "string", "minLength": 1 },
+              "name": { "$ref": "#/$defs/fieldValue" },
+              "address": { "$ref": "#/$defs/fieldValue" },
+              "candidates": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": ["name", "address", "evidence"],
+                  "properties": {
+                    "name": { "type": "string", "minLength": 1 },
+                    "address": { "type": ["string", "null"] },
+                    "evidence": {
+                      "type": "array",
+                      "items": { "$ref": "#/$defs/evidenceItem" }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "buyer": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["name", "address"],
+            "properties": {
+              "name": { "$ref": "#/$defs/fieldValue" },
+              "address": { "$ref": "#/$defs/fieldValue" }
+            }
+          },
+          "signing_place": { "$ref": "#/$defs/fieldValue" },
+          "signing_date": { "$ref": "#/$defs/fieldValue" },
+          "delivery_date": { "$ref": "#/$defs/fieldValue" },
+          "declaration_date": { "$ref": "#/$defs/fieldValue" },
+          "lines": {
+            "type": "array",
+            "minItems": 1,
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "line_index",
+                "product_name",
+                "specification",
+                "unit",
+                "quantity",
+                "unit_price",
+                "amount",
+                "declaration_ref",
+                "ledger_rows"
+              ],
+              "properties": {
+                "line_index": { "type": "integer", "minimum": 1 },
+                "product_name": { "$ref": "#/$defs/fieldValue" },
+                "specification": { "$ref": "#/$defs/fieldValue" },
+                "unit": { "$ref": "#/$defs/fieldValue" },
+                "quantity": { "$ref": "#/$defs/fieldValue" },
+                "unit_price": { "$ref": "#/$defs/fieldValue" },
+                "amount": { "$ref": "#/$defs/fieldValue" },
+                "declaration_ref": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": ["source_name", "page", "item_no"],
+                  "properties": {
+                    "source_name": { "type": "string", "minLength": 1 },
+                    "page": { "type": "integer", "minimum": 1 },
+                    "item_no": { "type": "integer", "minimum": 1 },
+                    "region": { "type": ["string", "null"] }
+                  }
+                },
+                "ledger_rows": {
+                  "type": "array",
+                  "minItems": 1,
+                  "items": {
+                    "type": "object",
+                    "additionalProperties": false,
+                    "required": ["source_name", "sheet", "row"],
+                    "properties": {
+                      "source_name": { "type": "string", "minLength": 1 },
+                      "sheet": { "type": "string", "minLength": 1 },
+                      "row": { "type": "integer", "minimum": 1 },
+                      "amount_cell": { "type": ["string", "null"] },
+                      "qty_cell": { "type": ["string", "null"] }
+                    }
+                  }
+                },
+                "note_tags": {
+                  "type": "array",
+                  "items": { "type": "string", "minLength": 1 }
+                }
+              }
+            }
+          },
+          "totals": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "quantity_by_unit",
+              "amount_total",
+              "amount_capital",
+              "nature"
+            ],
+            "properties": {
+              "quantity_by_unit": {
+                "type": "array",
+                "minItems": 1,
+                "items": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": ["unit", "quantity"],
+                  "properties": {
+                    "unit": { "type": "string", "minLength": 1 },
+                    "quantity": { "type": ["number", "string"] }
+                  }
+                }
+              },
+              "amount_total": { "$ref": "#/$defs/fieldValue" },
+              "amount_capital": { "$ref": "#/$defs/fieldValue" },
+              "nature": {
+                "type": "string",
+                "enum": ["完整", "只有已知小计", "只有组级总额"]
+              },
+              "shared_group_amount": {
+                "type": ["object", "null"],
+                "additionalProperties": false,
+                "required": ["amount", "scope_description", "evidence"],
+                "properties": {
+                  "amount": { "type": ["number", "string"] },
+                  "scope_description": { "type": "string", "minLength": 1 },
+                  "evidence": {
+                    "type": "array",
+                    "items": { "$ref": "#/$defs/evidenceItem" }
+                  }
+                }
+              }
+            }
+          },
+          "origin_check": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["master_origin", "declaration_origin", "same"],
+            "properties": {
+              "master_origin": { "$ref": "#/$defs/fieldValue" },
+              "declaration_origin": { "$ref": "#/$defs/fieldValue" },
+              "same": { "type": ["boolean", "null"] }
+            }
+          }
+        }
+      }
+    },
+    "unassigned": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["source_name", "sheet", "row", "reason"],
+        "properties": {
+          "source_name": { "type": "string", "minLength": 1 },
+          "sheet": { "type": "string", "minLength": 1 },
+          "row": { "type": "integer", "minimum": 1 },
+          "cell": { "type": ["string", "null"] },
+          "contract_no": { "type": ["string", "null"] },
+          "factory": { "type": ["string", "null"] },
+          "product_name": { "type": ["string", "null"] },
+          "reason": { "type": "string", "minLength": 1 },
+          "candidates": {
+            "type": "array",
+            "items": { "type": "object" }
+          }
+        }
+      }
+    },
+    "notices": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "level",
+          "category",
+          "kind",
+          "title",
+          "message",
+          "effect",
+          "action",
+          "sources",
+          "affected_files"
+        ],
+        "properties": {
+          "level": { "type": "string", "enum": ["important", "general"] },
+          "category": {
+            "type": "string",
+            "enum": ["identity", "quantity", "amount", "supplement", "recognition"]
+          },
+          "kind": { "type": "string", "minLength": 1 },
+          "title": { "type": "string", "minLength": 1 },
+          "message": { "type": "string", "minLength": 1 },
+          "effect": { "type": "string", "minLength": 1 },
+          "action": { "type": "string", "minLength": 1 },
+          "sources": {
+            "type": "array",
+            "items": { "type": "object" }
+          },
+          "affected_files": {
+            "type": "array",
+            "items": { "type": "string", "minLength": 1 }
+          },
+          "group_key": { "type": ["string", "null"] }
+        }
+      }
+    }
+  },
+  "$defs": {
+    "evidenceItem": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["source_name", "location", "original_text", "readback"],
+      "properties": {
+        "source_name": { "type": "string", "minLength": 1 },
+        "location": { "type": "string", "minLength": 1 },
+        "original_text": { "type": "string" },
+        "readback": {
+          "type": "string",
+          "enum": ["已核对", "看图识别", "不符"]
+        }
+      }
+    },
+    "fieldValue": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["value", "state", "source", "evidence"],
+      "properties": {
+        "value": { "type": ["string", "number", "boolean", "null"] },
+        "state": {
+          "type": "string",
+          "enum": ["通过", "待复核", "缺失", "冲突"]
+        },
+        "source": {
+          "type": "string",
+          "enum": ["原件抽取", "程序计算", "基础档"]
+        },
+        "evidence": {
+          "type": "array",
+          "items": { "$ref": "#/$defs/evidenceItem" }
+        },
+        "optional_empty": { "type": "boolean" },
+        "notes": {
+          "type": "array",
+          "items": { "type": "string" }
+        }
+      }
+    }
+  }
+}

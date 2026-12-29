@@ -1,0 +1,19 @@
+分歧裁决｜从原件裁决目标行的单号、币别、付款抬头与工厂
+
+只返回 JSON：{"rows":[{"row_index":0,"values":{"sales_order":"","invoice":"","po":"","payment_header":"","supplier":"","bank":"","branch":"","currency":""},"evidence":{},"field_issues":[]}],"issues":[]}。每个目标行一次。values 必含三个单号键，未列入 disputed_fields 的单号按 reading_b 带回；payment_header、supplier、bank、branch、currency 只在列入 disputed_fields 时返回。币别分歧按本次实际结算币种裁决，给出原文依据，不能用空答推定人民币，无法确认则留空。
+
+reading_a、reading_b 是前两步的模型结果及其依据，只用于定位候选，不是答案。对 disputed_fields 中的每个字段，回到原件按共同规则独立判断：可选其中一个、另取原件支持的值，或留空；角色、归属或本笔对应不足以确认时，写明具体候选及已有和欠缺的关系，不采用无法回读的旧说明作为原文。两次都为空不能证明原件没有该值；按本行金额、费用和位置回看原始费用行、合并区域、备注和批注。非空值在 evidence 中给 {"source","quote"}，quote 是含该值的连续原文。
+
+只在裁决 sales_order 时，从真实 Subject 和本笔原件逐一比较候选，按共同规则判断其所属方、实际用途及与本笔的对应；reading_a_sales_order_issues、reading_b_sales_order_issues 是待核的前序疑点，需回到所指原件独立判断，附件未重印某号不否定题名的正面业务依据。有旧疑点时仍可重读同一真实标题，按共同规则第二项判断；前一步只以“附件没有重印”“只见于题名”为由的疑点不成立。只凭付款引用或排除其他号得出的候选不足以确证。
+
+sales_order 能确定时在本行对象上（与 values 同级，不放进 values）给 "sales_order_outcome":"confirmed"，并在 evidence.sales_order 按共同规则给 role 和 role_basis（internal_pi_subject 的 quote 只抄当前真实 Subject 的原话）；仍不能确定时给 "unresolved"，留空并写事项。只有旁号存在疑点时保留已经确证的主号。目标含 payment_order_review 或 correction_order_review 时按该项目核实，仅适用其所在行和所指候选。
+
+裁决中发现原件实际将某候选号用于本行付款时，可在本行报告 payment_references，每项 {"value":"完整号码","material_index":1,"region_index":2,"location":"可核查原件位置","quote":"该处连续原句"}，索引取自上下文“可绑定的原件位置”；仅同见付款金额、抬头和编号不构成付款引用，从题名报告时另给 role_quote，抄录直接指向该号付款用途的原短语。若同号另有本方 PI 用途，在 evidence.sales_order.pi_use 以相同定位格式给出订单用途原文，并给 confirmed；题名依据须另给直接指明 PI 用途的 role_quote，两种用途出自同一句时分别抄出各自的短语。
+
+field_issues 只列本行所裁决的 sales_order、payment_header、supplier 的剩余事项；证据已解决旧事项时返回 []。其他说明写 issues。
+
+逐张查看工作簿内嵌图，包括对账单旁作为本次唯一收款资料的《开票资料》图片。按同一收款区块识别开户行，bank 填银行名称，branch 照录其后具体分行或支行。境内银行只取行名，略去行名与分支机构之间或末尾的“股份有限公司”“有限责任公司”等企业组织形式，不改写原有行名和收款户名，证据保留连续原文。按本笔已选账号定位银行、支行，照录完整支行地名。未指定账户时按公私性质和币别筛选，跳过支付宝等渠道，取第一个适用银行账户，不算冲突。
+
+模具费或开版费请款的标题以“名称＋模具或项目描述”开头时，该名称就是承接业务的工厂简称。若只说需何时支付或提供个人收款资料，仍填标题的工厂，付款抬头填私账，个人户名仅填 payee。只有原件明确写明该名称承担付款、代付或使用其公账时，才按付款方处理。
+
+在明确标为公账、有本方被请款方（TO）的原分表内，未单列付款方的行（包括负数抵扣、调账）沿用本分表被请款方，不能因为备注只写了抵扣原因就改私账。逐行另有付款指示的按指示。该公账关系不跨入其他独立子表。

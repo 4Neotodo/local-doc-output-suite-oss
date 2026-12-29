@@ -1,0 +1,8 @@
+{
+  "model_concurrency": 20,
+  "model": "deepseek-v4.1-flash",
+  "endpoint": "https://ark.cn-beijing.volces.com/api/plan/v3/chat/completions",
+  "tested_at": "2026-12-23",
+  "material_count": 11,
+  "evidence": "User decision 2026-12-23: use the largest concurrency the platform and program allow, default 20; the former 5 was a leftover of the 2026-10-15 test. Checked with synthetic sample B (1 PI + 10 factory PLs) at 20 on the default service; actual parallel requests follow the number of independent groups. Explicit user settings remain authoritative."
+}

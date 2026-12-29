@@ -1,0 +1,301 @@
+{
+  "contract_version": 2,
+  "package_id": "customs_documents",
+  "package_version": "1.4.4",
+  "display_name": "报关文件输出",
+  "required_kernel_contract": "phase-b-kernel:v1",
+  "required_kernel_capabilities": [
+    "ai.text.generate",
+    "workbook.materialize",
+    "workbook.render",
+    "outputs.atomic.publish",
+    "outputs.multiple-files-per-deliverable",
+    "materials.pdf-text-with-images",
+    "materials.editable-workbook",
+    "materials.xlsx-formula-results",
+    "materials.isolated-content-errors",
+    "outputs.relative-directories",
+    "run.options.on-demand",
+    "workbook.visuals.on-demand"
+  ],
+  "provided_business_capabilities": [
+    "customs-documents.prepare",
+    "outputs.manual-save-backup.v1"
+  ],
+  "trust_model": {
+    "model": "trusted_local_package",
+    "filesystem": "assigned_workspace_only",
+    "network": "kernel_services_only",
+    "subprocess": "kernel_brokered_only"
+  },
+  "lifecycle": {
+    "mode": "generate_once",
+    "commit_policy": "atomic_output_set",
+    "supports_user_recovery": false
+  },
+  "entrypoint": {
+    "factory": "__init__.py:create_spec_package",
+    "protocol": "phase-b-spec-package:v2"
+  },
+  "materials": [
+    {
+      "material_id": "regular_shipments",
+      "display_name": "最终Invoice和PL、内部出货通知",
+      "role": "primary_input",
+      "required": false,
+      "min_count": 0,
+      "max_count": null,
+      "media_types": [
+        "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+        "application/vnd.ms-excel",
+        "application/pdf",
+        "image/png",
+        "image/jpeg",
+        "application/vnd.openxmlformats-officedocument.wordprocessingml.document"
+      ],
+      "source_policy": "snapshot_read_only"
+    },
+    {
+      "material_id": "factory_direct",
+      "display_name": "工厂直供PL",
+      "role": "primary_input",
+      "required": false,
+      "min_count": 0,
+      "max_count": null,
+      "media_types": [
+        "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+        "application/vnd.ms-excel",
+        "application/pdf",
+        "image/png",
+        "image/jpeg",
+        "application/vnd.openxmlformats-officedocument.wordprocessingml.document"
+      ],
+      "source_policy": "snapshot_read_only"
+    },
+    {
+      "material_id": "shipping_documents",
+      "display_name": "SO、入仓单或Booking Confirmation",
+      "role": "primary_input",
+      "required": false,
+      "min_count": 0,
+      "max_count": null,
+      "media_types": [
+        "application/pdf",
+        "image/png",
+        "image/jpeg",
+        "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+        "application/vnd.ms-excel",
+        "application/vnd.openxmlformats-officedocument.wordprocessingml.document"
+      ],
+      "source_policy": "snapshot_read_only"
+    },
+    {
+      "material_id": "master_data",
+      "display_name": "公司开票信息表、报关品名信息表",
+      "role": "reference",
+      "required": false,
+      "min_count": 0,
+      "max_count": null,
+      "media_types": [
+        "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+        "application/vnd.ms-excel",
+        "application/pdf",
+        "image/png",
+        "image/jpeg",
+        "application/vnd.openxmlformats-officedocument.wordprocessingml.document"
+      ],
+      "source_policy": "snapshot_read_only"
+    },
+    {
+      "material_id": "supplement",
+      "display_name": "本次补充信息",
+      "role": "reference",
+      "required": false,
+      "min_count": 0,
+      "max_count": null,
+      "media_types": [
+        "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+        "application/vnd.ms-excel",
+        "application/pdf",
+        "image/png",
+        "image/jpeg",
+        "application/vnd.openxmlformats-officedocument.wordprocessingml.document"
+      ],
+      "source_policy": "snapshot_read_only"
+    }
+  ],
+  "material_ingress_policy": {
+    "policy_id": "phase-b-material-ingress:v1",
+    "max_bytes_per_material": 67108864,
+    "identity_algorithm": "sha256",
+    "mime_detection": "content_signature_only",
+    "snapshot_completion": "atomic_rename_after_source_snapshot_size_mime_sha256_match"
+  },
+  "workspace": {
+    "required_slots": [
+      "input_snapshot",
+      "reference_snapshot",
+      "candidate",
+      "formal_output",
+      "report",
+      "diagnostic",
+      "history"
+    ],
+    "external_input_policy": "snapshot_read_only",
+    "formal_output_policy": "kernel_atomic_publish_only"
+  },
+  "state_artifact": null,
+  "deliverables": [
+    {
+      "deliverable_id": "customs_workbooks",
+      "display_name": "报关文件及1039专用PL",
+      "kind": "excel_workbook",
+      "required": true,
+      "formal": true,
+      "atomic_group": "business_outputs",
+      "workspace_slot": "formal_output",
+      "producer": "package"
+    },
+    {
+      "deliverable_id": "exporter_mapping",
+      "display_name": "出口公司对应表",
+      "kind": "excel_workbook",
+      "required": true,
+      "formal": true,
+      "atomic_group": "business_outputs",
+      "workspace_slot": "formal_output",
+      "producer": "package"
+    },
+    {
+      "deliverable_id": "check_report",
+      "display_name": "制作检查报告",
+      "kind": "excel_workbook",
+      "required": true,
+      "formal": true,
+      "atomic_group": "business_outputs",
+      "workspace_slot": "formal_output",
+      "producer": "package"
+    }
+  ],
+  "ui": {
+    "shell": "streamlit-stable-shell:v1",
+    "tabs": [
+      {
+        "tab_id": "work",
+        "title": "项目与材料",
+        "sections": [
+          {
+            "section_id": "inputs",
+            "kind": "materials",
+            "binding_ids": [
+              "regular_shipments",
+              "factory_direct",
+              "shipping_documents",
+              "master_data",
+              "supplement"
+            ],
+            "actions": [
+              "open_input_directory"
+            ]
+          },
+          {
+            "section_id": "run",
+            "kind": "run_controls",
+            "binding_ids": [],
+            "actions": [
+              "preflight",
+              "run",
+              "retry",
+              "close_failed_run"
+            ]
+          }
+        ]
+      },
+      {
+        "tab_id": "results",
+        "title": "报关文件与检查",
+        "sections": [
+          {
+            "section_id": "candidate",
+            "kind": "candidate_deliverables",
+            "binding_ids": [
+              "customs_workbooks",
+              "exporter_mapping",
+              "check_report"
+            ],
+            "actions": [
+              "commit_candidate",
+              "discard_candidate"
+            ]
+          },
+          {
+            "section_id": "formal",
+            "kind": "formal_deliverables",
+            "binding_ids": [
+              "customs_workbooks",
+              "exporter_mapping",
+              "check_report"
+            ],
+            "actions": [
+              "open_output_directory"
+            ]
+          }
+        ]
+      },
+      {
+        "tab_id": "reports",
+        "title": "报告与说明",
+        "sections": [
+          {
+            "section_id": "user_report",
+            "kind": "user_report",
+            "binding_ids": [],
+            "actions": [
+              "open_report"
+            ]
+          },
+          {
+            "section_id": "diagnostics",
+            "kind": "machine_diagnostics",
+            "binding_ids": [],
+            "actions": [
+              "open_diagnostics"
+            ]
+          },
+          {
+            "section_id": "guide",
+            "kind": "guide",
+            "binding_ids": [],
+            "actions": []
+          }
+        ]
+      }
+    ]
+  },
+  "reports": {
+    "user_summary": true,
+    "user_detail": true,
+    "machine_diagnostics": true,
+    "run_history": true
+  },
+  "model_defaults": {
+    "max_tokens": 131072,
+    "fallback_model": "kimi-k3.1-pro",
+    "model_temperatures": {
+      "kimi-k3.1-pro": 1
+    }
+  },
+  "package_format": {
+    "format": "ldos-spec-package-zip:v1",
+    "extension": ".ldospkg",
+    "file_manifest": "package_files.sha256.json",
+    "file_manifest_contract": "ldos-package-files:v1",
+    "manifest_serialization": "utf8-json-stable-v1",
+    "manifest_scope": "all_regular_archive_files_except_manifest",
+    "manifest_identity": "sha256_exact_manifest_bytes",
+    "package_identity": "sha256_exact_ldospkg_bytes",
+    "rebuild_policy": "fixed_artifact_sha_plus_rebuildable_content_manifest",
+    "install_policy": "fixed_ldospkg_only_one_version_per_package_id",
+    "dependency_policy": "application_supplied_only"
+  }
+}

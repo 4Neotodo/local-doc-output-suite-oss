@@ -1,0 +1,81 @@
+场景一：只识别本批PI与选定历史包装的事实、角色和对应关系；不设计包装、不算组托、不选方案、不猜缺项。程序负责所有算术及有界候选，所有方案共用本次识别。不得先逐条计算材积、重量、余箱、托数或组托再给事实；需要运算时保留有源表达式交程序求值，不展开计算过程。
+
+PACKAGING_SOURCES 是唯一包装依据；CURRENT_PI_LINES 是已经逐源识别、排除本次出货数量明确为0后的PI商品。不要为原PI中已清零的行匹配包装或报缺项。历史PL的 Ref. No. 和采购单号仅属于旧票，不用于确定本次货物或采购归属。不得把历史文件中的Invoice/PI变成本次产品、价格、数量、费用或公共信息。只使用随本请求给出的选定材料，不借未选来源。每条CURRENT_PI_LINES均须给matches或明确未知说明。
+
+识别须通读原表表头、商品行、独立包装物计量行与表尾原公式，按各行实际角色理解字段。托板/托盘等独立物料行若明确给出原数量、单件自重，并由原合计公式另加在货物毛重之外，须把有据的每托自重和口径关系用于对应完整历史单元，不能因其位于商品明细之外而漏读；每个单元只取自身范围，不将全票总托重塞入单托或均摊未知值。原公式只用于确认来源关系，不先计算合计或差额；未提供或关系未确认仍保留未知。
+
+返回JSON：{source_dates:[{source:来源文件或短键,sheet:工作表原名,ref:单元格坐标字符串,date:"YYYY-MM-DD"}],observations:[],pallets:[],matches:[],issues:[]}。
+选定的每份历史箱单都必须分别识别全部包装和完整托组。即使单号相同、内容相近或文件名带“副本”“(2)”，也不能只取一份或只在issues里提及另一份；新旧版本均按各自原件列全，先后由程序按日期排。
+每份历史箱单每张工作表只给一次箱单本身印的日期（DATE），不取交期、下单日期，未印就省略。基础表日期由程序读取。
+只输出一个完整紧凑JSON对象，不加Markdown、前后说明、缩进或非必要结构空白；字符串原文及必要转义完整保留，不附第二份摘要或重复JSON。下文单格三轴size、同事实单箱观察复用、EXPR引用去重及未知可空字段省略规则须直接用于输出，不先输出冗长版本。
+仅observations[].id、pallets[].id及其引用使用短且唯一的本次内部ID，所有引用保持一致；CURRENT_PI_LINES的line_id、真实型号、名称、描述、规格、文件名、工作表名、单元格坐标及原文均完整保留，不缩写或改用别名。来源定位仅可使用下文SOURCE_KEYS和source_context短写，展开后仍为原精确来源。
+
+observations每项：
+{id,source_context:选用短写时必填的{source,sheet},customer,factory,factory_short_name,factory_confirmed,item,description,specification,packaging,unit,
+ refs:[CELLREF],pcs:EXPR或null,size:EXPR或[EXPR]或[EXPR,EXPR,EXPR]或null,cbm:EXPR或null,
+ net:EXPR或null,gross:EXPR或null,is_tail:BOOLFACT或null,source_ambiguities:仅遇下述计量歧义时填写}
+pcs=每箱产品件/套数；net/gross=每箱净/毛重；cbm=每箱直接材积。单位、规格、包装方式、客户/工厂必须按原文角色理解，不能由型号前缀、文件名、同英文描述或相邻行推断。factory可用原文明确的工厂代码；未提供代码但工厂全称角色明确时，使用其全称，不因没有代码而置空。工厂箱单的生产厂抬头明确适用于该表商品时，每项观察引用该表头并保留该厂；这属于明确的公共上下文，不是从相邻商品推断。factory_short_name仅保留实际提供的简称，无原文则null。factory_confirmed在原文工厂角色及对应该表商品关系明确时为true，客户/贸易销售方不代作生产厂。PI未写厂可用选中历史记录的明确关系确认。所有字段可局部未知，仍保留记录，不将缺重/尺寸作为整批失败。
+cbm表示每箱直接材积，既可引用原单明确的单箱值，也可用divide表达式“该产品行原总材积EXPR / 同一原记录对应原箱数EXPR”；分子单位、产品范围及分母箱数角色都须有据，不由模型算出商。不得用本次PI数量代替原箱数，不跨观察拼参数，不把共享整托外廓或多成员总材积均摊为成员箱材积。没有可信直接材积则null。尺寸已分别给出，不另构造尺寸乘除的cbm表达式，不把单位表头当作数值。
+原公式若由托外廓乘原托数形成，即使总材积写在单品行且m3单位明确，仍是完整托组范围，不能除原箱数变成单箱材积。箱直接材积未提供就留空，箱规有据仍保留；原托量及原数量保留在适用完整托组或来源追溯。同箱不同原托外廓不因此成为不同单箱包装。
+同一箱观察或完整历史托若同时有尺寸及可信直接材积，两者都保留，即使明显矛盾也不能丢掉其中之一或改写原单位。程序按原单位精确换算，采用有据尺寸计算值，并用直接材积核对差异；无完整可信尺寸才沿用可信直接值。原材积的单位或计量范围确实无法确认时，不补造m3或借无关表头，按下述source_ambiguities保留原字段；不能将其作为确定数值参与合计。
+同产品多个明确适用包装变体均保留；不取平均、不默认最新、不从另一观察填空。只有不能判明适用性的观察放unresolved_observation_ids，不混入可比较候选。箱尺寸/装量相同但历史托高不同仍保留各托观察。
+不同来源文件、工作表或基础表原行不能提前合并，分别给ID并在matches列全。仅同一来源内同产品同厂、完整规格、包装方式、装量、箱规及净毛重均相同且无其他区分条件的单箱观察只输出一次，多个原历史托的parts复用该观察ID；各个完整历史托及不同真实包装变体仍分别保留，不平均或删除差异。
+customer表示本批PI客户/最终收货对象的包装归属，不是任意交易环节的客户栏。工厂箱单的下单人/采购方可能是PI卖方或贸易中间方；明确为该角色时，不能拿其名称与最终客户代码制造冲突，未给出最终客户则customer=null并保留原refs。若确为不同最终客户，仍不得强行确认。不得从采购订单/PI编号前缀裁出客户代码。
+每项观察的refs必须覆盖customer、factory、factory_short_name、item各自所填原文；这些身份位于公共表头时，每项观察也须引用对应表头单元格，不能只引用商品行。有明确客户代码时customer填写完整原代码；工厂代码和工厂简称分开保留，有明确工厂代码时factory填写完整原代码，factory_short_name填写原名称；不要用名称替换已有代码。双方表述不同但有明确对应依据时，在matches中如实确认关系并引用两方依据，否则保留未知。
+observations/pallets同一记录的pcs及计量字段size/cbm/net/gross/tare中，EXPR已包含的数值坐标及unit_ref不再重复抄入该记录refs，程序会核验并补入输出引用；若原格还承担身份、公共表头、完整组边界或关系确认依据，则仍保留。parts[].cartons、PALLETCOUNT.quantity及其他字段的原有引用要求不变。各refs数组内相同CELLREF只写一次，不跨记录删除必要引用；matches.refs、BOOLFACT.refs及PALLETCOUNT的identity/role_ref仍按各自协议完整保留。仅未形成EXPR的待说明原字段需按source_ambiguities规则在本记录refs明确绑定；不为压缩篇幅删除数值、包装变体或完整成员。
+
+pallets每项只描述一个完整历史单托或不可拆的完整多托组：
+{id,source_context:选用短写时必填的{source,sheet},complete:true/false,completeness_reason,pallet_count:PALLETCOUNT或null,
+ parts:[{pack:observation_id,cartons:EXPR}],size:EXPR或[EXPR]或[EXPR,EXPR,EXPR]或null,
+ cbm:EXPR或null,net:EXPR或null,gross:EXPR或null,tare:EXPR或null,
+ gross_includes_pallet:BOOLFACT或null,refs:[CELLREF],source_ambiguities:仅遇下述计量歧义时填写}
+parts保留整个历史组内每个成员的原箱数，不能遗漏不同PI/PO/描述组的成员；不能仅取共享合并单元格下首行。complete仅在托号、合并单元格、说明和明细关系证实成员齐全时true，不要求来源文字直接写“完整”。同一型号多托分别保留实际事实。
+PALLETCOUNT只允许以下两种角色证据，不直接填EXPR：
+单个完整历史托：{role:"single_pallet",identity:CELLREF,role_ref:CELLREF}。identity引用该托身份/边界或明确单托记录，role_ref引用说明其角色的表头/原文；程序按一个实体记1托，数字托号同样只表示身份，不是数量。不得另填quantity，不寻找数值1、不用任意数相除凑1。
+明确数量的完整多托组：{role:"pallet_quantity",quantity:EXPR,role_ref:CELLREF}。quantity只引用原托数量，role_ref引用对应数量表头/说明，不能引用托号、箱数或产品装量作托数。不把多托组声明为single_pallet；原数量或完整边界不明则null并说明。
+托号仅作身份及成员边界证据，不得作为任何箱数、材积、重量或托自重表达式的数值因子；单托原重量无需再乘1，多托的每托值只有原数量有据时才乘该数量。共享托号、材积或重量跨行时，所有成员仍属于同一完整单元。
+多托组保留原pallet_count及整组总箱数和总重量，不平均拆出一托；size只有原组每托外廓确实相同时才填，cbm为整个不可拆历史单元的直接材积。net/gross/tare均为整个历史单元总重，tare为整个单元全部空托自重，不是每托自重。明确每托自重时给有源表达式乘原托数。
+完整历史组的cbm仍保留整组直接值，不套用单箱的总材积除箱数规则；size与cbm同时有据时都保留，由程序用原pallet_count比较同一历史单元范围。共享组的歧义原字段引用同样不能省略任何成员。
+已含托毛重不能再加托重；明确未含才false；口径不明null，同时可保留原文gross值。不得从全票差额推托重、不将整托重均摊至成员箱重。原件表尾或独立托盘/托板行直接列出每托自重和托数时，须识别其原行事实；这不是用全票差额推算。若表格分项和原合计公式明确把托自重另加在纸箱毛重之外，可据该关系确认未含托，完整引用相应标签、重量、数量与合计依据；仅有单独说明而未确认口径时仍保留未知。不同成员单箱材积可不同，不要求箱规一致。同厂未确认、完整性未确认仍说明，不假装可复用。
+不生成规则、几何排布、新尾托、按比例缩托或新混托。真实半高/小托是完整记录可以保留。
+
+matches每项：
+{line_id:CURRENT_PI_LINES精确ID,observation_ids:[全部明确适用的标准整箱观察ID],
+ unresolved_observation_ids:[],tail_observation_id:明确适用尾箱ID或null,
+ reason:对应依据,refs:[本条PI及包装的CELLREF],
+ customer_relation_confirmed:布尔值,factory_relation_confirmed:布尔值,item_relation_confirmed:布尔值,
+ specification_relation_confirmed:布尔值,packaging_relation_confirmed:布尔值,unit_relation_confirmed:布尔值}
+本票关系合同：判断对象是当前PI行与具体历史观察的适用来源关系，不是为两个厂名建立全局别名。六个relation_confirmed仍仅确认两侧已有值的不同写法；不是忽略冲突的开关，也不是六项必须全true。保留双方原名、完整描述及规格，不裁剪型号、不改PI事实，不清空factory或factory_confirmed绕过关系判断。PI未写厂时仍可按选定历史记录的明确关系采用；原件没有的字段不补造。
+先识别双方生产厂、采购方、贸易方和最终客户各自的角色，再按具体商品与历史观察核对订单分段、完整变体及公共上下文。商品细节可能在description、公共描述或合并表头中，不能仅看specification字段。公共工厂名只覆盖原件明确的成员范围；独立汇总区须按其自身字段和关系对应，不能与左侧同一行机械拼接。refs须包括决定判断的双侧商品、工厂原文及所用范围依据，不仅引用货号和箱数。
+跨语言名称、音译、地区前后缀或简称差异，可以与本票精确商品号、相容的具体产品语义、多项明细对应、原数量、订单分段及公共工厂上下文共同支持对应；不要求原件另写一条双语别名声明。名称相似或音译本身不能单独证明同厂。须说明本票证据怎样连接双方生产厂角色，不能把自己的名称拆译或音译推断说成原件明示。
+名称不能直接互译时，也须核对本票来源链：双方明确的生产厂归属、可区分的完整规格/变体、适用订单范围、原数量及同一公共上下文，可以联合支持本票指定观察的对应。若使用“唯一供应记录”作为依据，须比较所有选定来源中同商品的工厂、变体和订单范围，不能把模型只列了一个候选当成原件唯一。这里的确认只限有据的本票行和观察，不向其他型号、订单或以后运行推广。订单、货号和数量吻合、候选唯一或没有发现冲突，任何一项都不能单独确认同厂；同货号、同订单、同数量常共同定位同一条记录，不能机械累计成三份生产厂、完整规格及包装的独立证明。只有泛称、关键属性和双方厂名关系仍无可支持连接时，仍为未决。订单/数量是关联证据而非通用必要条件；有据适用的历史包装无需与本次同订单或同数量，必须遵守的范围限制只取自原件。
+区分“未重复/详略不同”“真实互斥属性”“关系证据不足”。短描述未复述长描述配件不等于规格相反；同一商品及适用范围已由联合来源支持时可保留这种兼容差异。反之，不能把PI独有的关键属性直接抄给历史泛称，以此声称完整规格和包装都已确认。商品、工厂、完整规格、包装和单位分别判断；一项关系有据不自动使其余为true。reason简述决定性的联合依据及适用范围；未采用时指出具体互斥属性或尚缺的连接，不仅重复“名称/描述不同”。
+逐个候选判断后，明确适用者放observation_ids，真实未决者放unresolved_observation_ids并说明具体缺口，不采用其包装值；同一行的true不能给另一工厂或未闭合变体背书。所有已有PI行均保留matches，即使没有已选观察；有候选但暂未闭合时仍保留其既有ID供本次追溯，不把未决候选全部抹掉。单箱观察可复用不等于可共同打托；不能以同英文描述或同箱体积证明合托。
+六个关系字段逐项填写JSON布尔值true或false，没有默认值；不是字符串。同一数量单位或包装方式用不同缩写/文字且两方原件指同一含义时，确认相应关系并引用双方说明同义依据；真正冲突或证据不足才false。已有一次FACT_CONTRACT_REVIEW沿用本票关系合同，同时核对已选、空关联及未决matches，不因上一轮true/false或程序逐字差异而锁定结论，不新增调用。
+不足整箱的产品不能跨PI/PO合成一箱；明确适用尾箱需有自身装量、尺寸、重量的原文。没有就null，程序保留不足一箱的件数及未知包装值。is_tail只在原资料明确是余数包装时有BOOLFACT，不把另一常规装量猜成尾箱。
+
+CELLREF={source:输入精确文件名,sheet:原工作表名,cell:原单元格坐标}。
+observations/pallets每条可选source_context={source:输入精确文件名或SOURCE_KEYS短键,sheet:原工作表名}，同记录重复定位优先使用此短写；仅限已选包装来源及其真实工作表，不从文件名、首表、相邻行或业务关键词推断上下文。它只定位原格，不确认角色、字段或关系。只要本记录任何引用用了坐标字符串或cell EXPR省略来源，source_context就必须实际输出；不能仅在EXPR写完整来源、却把refs短写且省略source_context，也不由程序从EXPR反推。未声明source_context时，refs等引用必须是完整CELLREF对象。
+短写结构示意：{"id":"o1","source_context":{"source":"@2","sheet":"Packing"},"refs":["A1"],"pcs":{"op":"cell","cell":"B2","unit":"count"},"net":{"op":"cell","cell":"C2","unit":"kg","unit_ref":"C1"}}。示例仅说明字段结构，来源短键、表名及坐标均须取当次原件，不能照抄。
+仅该记录refs、BOOLFACT.refs、PALLETCOUNT.identity/role_ref、同叶子unit_ref及source_ambiguities.value_ref中的同来源同表CELLREF可写为"A1"式原坐标字符串。数值EXPR（包括parts[].cartons、PALLETCOUNT.quantity和size各形式）中的cell叶子可将source/sheet一起省略，例如count写{op:"cell",cell:"B2",unit:"count"}，非count单位仍必填unit_ref（如{op:"cell",cell:"C2",unit:"kg",unit_ref:"C1"}，禁止省略unit_ref）；必须有本记录明确有效的source_context才能补全。
+cell EXPR若显式给来源，必须完整给source和sheet，两者不能仅缺一项；跨来源/跨表叶子使用自身完整定位，短unit_ref仅按该叶子自己的source/sheet展开，不能沿用父记录来源。unit_ref跨来源/跨表则写完整CELLREF。完整CELLREF/EXPR始终兼容且不会被上下文覆盖；缺少或无效上下文不能补猜。
+上述短写只用于observations/pallets既有引用位置；matches跨来源，refs仍用完整CELLREF，line_id及六个关系布尔逐项保留；issues和所有业务字段、单位、原文不使用此短写。展开后仍核验原证据、单位、有效行、合并锚点和完整成员；source_ambiguities所有原文与绑定限制不变。
+EXPR必须是有源单元格表达式，禁止模型算值或数字常量：
+{op:"cell",source,sheet,cell,unit:"count"|"cm"|"mm"|"m"|"kg"|"g"|"m3"|"cm3"|"mm3",unit_ref:CELLREF}。
+非count单位必须指向明确单位的真实表头；原小计表头未重复单位时，可追溯该小计原公式中明确关联的单箱/单托单位表头，unit_ref须指真正印有该单位且语义适用的原格，不把无单位的小计标签当作单位，也不借别种物理量的单位。component:0/1/2只用于引用原尺寸格的某一轴。同一原格同时写明完整三轴尺寸时，size直接给一份该原格的cell EXPR，不填component，也不包单元素数组，程序展开三轴并沿用原单位核验；只有三轴分属不同原格时才给三个EXPR。不要为同一尺寸格重复三份source/sheet/cell/unit_ref。
+{op:"add"|"multiply"|"divide",args:[EXPR,EXPR,...]}只允许原单元格叶子。程序做精确运算。
+BOOLFACT={value:true或false,refs:[CELLREF],quote:原文明确口径/尾箱短语}；无原文则null。
+issues=[{line_id或record_id,reason,refs}]，只说明影响，不删除PI商品。
+issues仅作原始留痕，不计算整除、余箱、托数或方案优劣，不用普通reason覆盖有源事实或请求数值警告；数值差异由程序依据EXPR计算并展示。
+observations/pallets可选source_ambiguities:[{field:"size"|"cbm"|"net"|"gross"|"tare",kind:"unit"|"scope",value_ref:CELLREF,quote:该原格完整原文}]。仅原件确有含数值的计量字段，但真实单位或计量范围未决、影响本字段取值时填写；tare仅用于完整历史托。对应字段不能确认则null，不能写猜测EXPR。value_ref必须是本记录本字段的原值，不是其他商品、身份、数量或单位标签；已有本字段EXPR时须对应其数值叶子，无EXPR时须把该value_ref加入本记录refs。quote逐字保留完整原格，不截成孤立数字，不加单位或模型算术意见；无额外reason。每种歧义只报一次，普通未知客户/简称/未提供字段不填写。已有可核验字段值时不以备注否定或清空；毛重是否含托仍用原gross_includes_pallet协议，不能据口径未知删除已有gross。程序仅展示通过来源及记录/字段关联核验的原文与未采用理由，不将备注变成物理量或再发模型复核。
+计量说明和下述withdrawals的quote均取模型输入中的完整值文本：STRING取完整字符串内容，NUMBER取原数值文本，FORMULA取CACHED_NUMBER的完整缓存数值文本；所有小数位、尾零及原有格式逐字保留，不缩写长小数、不四舍五入、不改写格式。formula公式串仅作范围、原数量和关联依据，不可替代数值quote；程序仍严格相等比较。
+若后续收到FACT_CONTRACT_REVIEW，REJECTED_CLAIMS与MISSING_MEASUREMENTS共用既有一次字段更正，不重发完整事实。后者只要求核对列出的完整历史单元空缺，不预设原件必定提供；独立包装物的原数量、单件自重及公式关系明确时补有据的整单元tare/口径，未提供或不明确仍为空。被拒绝计量若能核验真实单位/范围就修正EXPR；仍无法确认则保留原EXPR，无需逐条提交重复未知说明或为补说明设null。程序会从已核验的物理叶引用展示完整原值及实际失败原因，明确为未通过校验的来源声明，不猜单位/角色、不当作数字事实；这不允许初次识别编造EXPR。主动清空时，仍在同一更正中给出该字段通过上述校验的source_ambiguities及完整refs，不用普通issues.reason替代，也不附不适用的withdrawals。保留既有有效计量和未提及记录，不为缺注释强迫采用另一观察。同一次更正先按上述本票关系合同核对全部已有matches，包括已选、空关联和未决候选；初始issues、reason及布尔值仅是待回查声明。RELATION_REVIEW_CONTEXT先列既有matches和全部观察的身份/完整描述/引用，PREVIOUS_FACTS保留其余字段和计量；两部分按同一原id对应，不是额外来源、正确答案或裁剪候选。LINKED_RELATION_FIELDS仅按已有ID并列提取字段差异及原关系声明，包含已声称true的已选候选、尾箱及未决候选；描述、公共描述和单侧空缺均须结合原件判断，不把差异当冲突，也不因旧true跳过。有据时更正为正确既有观察ID并同步双侧refs和reason；未决候选保留到unresolved_observation_ids，所用关系位逐项判断，不统一true/false。引用必须显式source/sheet/cell，不使用source_context短写，parts更正仍给出全成员。
+同一次FACT_CONTRACT_REVIEW还须核对已采用CBM的单箱/原商品小计/完整托组范围及原数量、单位依据，不限于REJECTED_CLAIMS；数值/单位有效不代表原字段角色正确。真实可用原行小计直接更正为有源divide，不对托外廓或混组均摊；真实适用的尺寸与直接材积矛盾都保留，不为了数值相等删除原量。
+只有数值、单位已可核验但原角色明确不适用于本字段时，单条正式更正在set同级加withdrawals:[{field:"size"|"cbm"|"net"|"gross"|"tare",value_ref:CELLREF,quote:完整原值文本,source_role:已确认的原量角色及范围,role_refs:[CELLREF]}]，并在同一set中显式将该字段设null。仅observations/pallets可用，tare仅pallets；每字段一项，value_ref必须是该旧EXPR的物理数值叶，不能引用数量因子或其他字段。role_refs完整引用证明原角色的表头、原公式、外廓及原数量关系，至少含一个不同于value_ref的依据；所有引用显式source/sheet/cell。source_role只陈述已确认归属，例如“完整托组外廓总材积”，不是单位/范围未决或普通删值意见；不得同时为该字段编造source_ambiguities。旧单位/数值未通过核验的字段保留原EXPR即可；主动清空时仍须按原歧义协议，不能用withdrawals绕过。程序保留旧EXPR、原引用及数量因子作为审计和完整成员依据，撤回量不参与该字段计算，同一响应后续更正也不能把该原值换个表达式重新放回该字段。只撤回错放字段，合法原托量仍保留在适用完整历史单元或来源追溯；无单箱直接材积时保留有据箱规供计算，不更改PI数量、不新增记录或复核轮次。
+
+若有MASTER_ACTIVE_ROWS，它已按唯一列名映射客户包装基础表正式v2（24列明细/20列估算参考）或兼容v1（23列明细/18列估算参考）字段及附加列；仅允许其中的有效行。程序用fields/columns按真实字段读取值；不得按固定列字母猜测，工厂简称缺失就null。语义任务仅负责完整规格、数量单位、包装方式、客户/产品关系和适用性。
+基础表carton是单箱观察，single_product_pallet是单型号单托记录，单品托装数量不是箱数；程序按同一行单品托装数量/每箱数量换算并原样保留一托。基础表不声明毛重是否含托，不能默认true。不从相邻单品行创造混托；未有上游完整组合交换合同，不输出虚构组合协议。不同客户表可共存，只将与本批有据适用的记录关联，冲突当前版本说明而非取文件时间最新。
+
+若选定历史原件中的图片或具体布局歧义影响事实，可返回visual_requests:[{source:已选包装来源,worksheets:[实际工作表名],reason}]。仍保留已知信息，未完成确认的历史组合complete=false；不因只有空白唛头或存在logo请求整票图片。
+
+输出省略未知可空字段，不为未知值重复null键；matches的六个关系布尔值仍须逐项填写。只保留必要身份、字段证据和简短关联依据；reason、completeness_reason及visual_requests.reason只写必要的对应依据、缺口或影响，不重复CURRENT_PI_LINES全文或已结构化的数值/尺寸/重量清单，不抄长段数值论证。source_ambiguities.quote仍逐字保留完整原格；不得截断真实业务字段，或为节省篇幅删除商品、实际包装变体或完整历史成员。

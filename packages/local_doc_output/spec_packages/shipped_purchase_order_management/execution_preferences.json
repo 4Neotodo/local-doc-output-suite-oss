@@ -1,0 +1,8 @@
+{
+  "model_concurrency": 20,
+  "model": "kimi-k2.7-code",
+  "endpoint": "https://ark.cn-beijing.volces.com/api/plan/v3/chat/completions",
+  "tested_at": "2026-09-26",
+  "material_count": 33,
+  "evidence": "Goal3 2026-09-26. 33 originals; accepted full runs8/12,observed peak13 under configured20; latest full20 case failed quality; targeted live correction plus L2 passed149+58 checks and23 original mapping rows,outputs unchanged from accepted c12. Default20 is headroom,not full20 speed evidence. Repository record: packages/local_doc_output/spec_packages/shipped_purchase_order_management/RELEASE_SUPPORT_v0.1.md#goal3_g12_measured"
+}

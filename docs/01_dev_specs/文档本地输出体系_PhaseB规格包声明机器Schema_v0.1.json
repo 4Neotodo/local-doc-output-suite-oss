@@ -1,0 +1,1842 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://local-doc-output-suite.invalid/schemas/phase-b-spec-package-manifest-v0.1.schema.json",
+  "title": "Local Doc Output Suite Phase B specification package manifest",
+  "description": "Audited Phase B target contract. Before activation it is a publication candidate; after exact R13 PASS, verified BOOT1 integration and INIT2 integration it becomes CURRENT_NORMATIVE. It does not freeze a production schema or itself authorize execution.",
+  "x-document-status": "CANDIDATE_FOR_AUDITED_PUBLICATION",
+  "x-publication-activation-contract": {
+    "candidate_status_before_activation": "CANDIDATE_FOR_AUDITED_PUBLICATION",
+    "audit_snapshot_revision": "R13",
+    "activation_condition": [
+      "exact_R13_PASS_bound_to_R13_package_SHA256",
+      "BOOT1_lifecycle_patch_integrated_and_verified",
+      "INIT2_audited_document_publication_integrated"
+    ],
+    "repository_status_after_activation": "CURRENT_NORMATIVE",
+    "audit_snapshot_fields_non_authoritative_after_activation": true,
+    "post_activation_current_route_authority": "PLANS.md",
+    "post_activation_authorization_authority": "PLANS.md",
+    "post_activation_unique_next_action_authority": "PLANS.md"
+  },
+  "x-r13-audit-snapshot": {
+    "implementation_authorized": false,
+    "implementation_status": "NOT_IMPLEMENTED",
+    "non_authoritative_after_activation": true
+  },
+  "x-production-schema-frozen": false,
+  "x-human-spec-business-closure": {
+    "document": "文档本地输出体系_PhaseB跨任务应用与规格包人类规格_v0.1.md",
+    "closure_ids": [
+      "HB-E01",
+      "HB-E02",
+      "HB-E03",
+      "HB-E04",
+      "HB-E05",
+      "HB-E06",
+      "HB-E07",
+      "HB-E08",
+      "HB-E09",
+      "HB-E10",
+      "HB-E11",
+      "HB-E12"
+    ],
+    "scope": "This schema declares static package participation in the business closure. Registry, workspace and mutable run state remain kernel runtime contracts; a cumulative package declares only the unique kernel-managed formal state artifact contract and its atomic coupling, not mutable state content."
+  },
+  "x-material-ingress-format-contract": {
+    "contract_id": "phase-b-material-ingress:v1",
+    "normative_human_spec_section": "文档本地输出体系_PhaseB跨任务应用与规格包人类规格_v0.1.md §6.4",
+    "accepted_media_types": [
+      "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+      "application/vnd.ms-excel",
+      "image/png",
+      "image/jpeg",
+      "application/pdf",
+      "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
+      "application/msword"
+    ],
+    "filename_extension_is_authority": false,
+    "recognition_families": [
+      "image_signature_and_parser",
+      "pdf_signature_and_parser",
+      "ooxml_required_members",
+      "ole_compound_file_required_streams"
+    ],
+    "content_view": {
+      "excel": "existing_workbook_materialization_view",
+      "image": "original_bytes_media_type_and_identity",
+      "pdf": "ordered_page_text_or_deterministically_rendered_page_image_parts",
+      "word": "ordered_text_table_and_required_embedded_image_parts"
+    },
+    "unreadable_policy": "encrypted_password_protected_damaged_or_unparseable_material_fails_with_UNREADABLE_MATERIAL_before_package_code_or_provider",
+    "validation_budget": "one_fixed_positive_per_media_type_shared_size_and_hash_negatives_parameterized_recognition_family_negatives_no_cartesian_matrix"
+  },
+  "x-business-output-format-contract": {
+    "formal_business_deliverable_kind": "excel_workbook",
+    "non_excel_formal_business_deliverables_allowed": false,
+    "auxiliary_assets": [
+      "text_or_json_run_report",
+      "machine_diagnostics",
+      "kernel_managed_state"
+    ],
+    "auxiliary_assets_are_business_outputs": false
+  },
+  "x-state-serialization-contract": {
+    "contract_id": "utf8-json-stable-v1",
+    "normative_human_spec_section": "文档本地输出体系_PhaseB跨任务应用与规格包人类规格_v0.1.md §3.6.1",
+    "top_level": "object",
+    "encoding": "utf-8",
+    "bom": false,
+    "trailing_newline": false,
+    "object_key_order": "unicode_scalar_value_sequence_ascending_after_nfc_validation",
+    "array_order": "preserve",
+    "separators": ",_and_colon_without_whitespace",
+    "unicode_policy": "require_nfc_unicode_scalars_reject_lone_surrogates_emit_non_ascii_utf8",
+    "string_escape_policy": "json_required_only_lowercase_u00xx_for_remaining_controls_no_solidus_escape",
+    "number_policy": "integers_only_safe_range_negative_9007199254740991_to_positive_9007199254740991",
+    "duplicate_key_policy": "reject_before_object_construction",
+    "identity_algorithm": "sha256_lowercase_hex_of_exact_bytes",
+    "normative_vector": {
+      "input_object": {
+        "workspace_id": "ws-demo",
+        "schema_version": "phase-b-state:v1",
+        "rows": [
+          {
+            "status": "已确认",
+            "quantity": 2,
+            "line_id": "L-001"
+          }
+        ]
+      },
+      "expected_utf8_text": "{\"rows\":[{\"line_id\":\"L-001\",\"quantity\":2,\"status\":\"已确认\"}],\"schema_version\":\"phase-b-state:v1\",\"workspace_id\":\"ws-demo\"}",
+      "expected_size_bytes": 125,
+      "expected_sha256": "5ee97d2ae8002251d2a1683ee8d49ffeb0431e9cb5404cedeb0405595c925eea"
+    },
+    "negative_vectors": [
+      {
+        "input_utf8_text": "{\"a\":1,\"a\":2}",
+        "expected_error": "DUPLICATE_OBJECT_KEY"
+      },
+      {
+        "input_utf8_text": "{\"amount\":1.25}",
+        "expected_error": "NON_INTEGER_JSON_NUMBER"
+      },
+      {
+        "input_utf8_text": "{ \"workspace_id\": \"ws-demo\", \"schema_version\": \"phase-b-state:v1\", \"rows\": [{\"status\":\"已确认\",\"quantity\":2,\"line_id\":\"L-001\"}] }\n",
+        "expected_error": "NON_CANONICAL_STATE_BYTES"
+      }
+    ]
+  },
+  "x-package-container-contract": {
+    "contract_id": "ldos-package-files:v1",
+    "normative_human_spec_section": "文档本地输出体系_PhaseB跨任务应用与规格包人类规格_v0.1.md §4.1",
+    "archive_format": "ldos-spec-package-zip:v1",
+    "manifest_path": "package_files.sha256.json",
+    "manifest_location": "archive_root",
+    "manifest_self_entry": "forbidden",
+    "archive_membership": "every_other_regular_file_exactly_once",
+    "directory_entries": "forbidden",
+    "manifest_serialization_contract": "utf8-json-stable-v1",
+    "manifest_identity": "sha256_lowercase_hex_of_exact_manifest_bytes",
+    "package_identity": "sha256_lowercase_hex_of_exact_ldospkg_bytes",
+    "identity_binding": "registry_install_report_spkg1_and_e2e_record_package_id_package_version_manifest_identity_and_package_identity_from_the_same_input_artifact",
+    "install_artifact_policy": "installer_and_registry_accept_one_fixed_ldospkg_only_development_directories_are_build_fixture_or_discovery_sources",
+    "rebuild_policy": "fixed_artifact_sha_plus_rebuildable_content_manifest_no_cross_build_zip_byte_identity_claim",
+    "manifest_schema": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "manifest_version",
+        "algorithm",
+        "files"
+      ],
+      "properties": {
+        "manifest_version": {
+          "const": "ldos-package-files:v1"
+        },
+        "algorithm": {
+          "const": "sha256"
+        },
+        "files": {
+          "type": "array",
+          "minItems": 1,
+          "uniqueItems": true,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "path",
+              "size_bytes",
+              "sha256"
+            ],
+            "properties": {
+              "path": {
+                "type": "string",
+                "minLength": 1
+              },
+              "size_bytes": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 9007199254740991
+              },
+              "sha256": {
+                "type": "string",
+                "pattern": "^[0-9a-f]{64}$"
+              }
+            }
+          }
+        }
+      }
+    },
+    "path_policy": {
+      "encoding": "unicode_scalar_string",
+      "normalization": "require_exact_NFC",
+      "separator": "/",
+      "relative_only": true,
+      "forbidden": [
+        "leading_slash",
+        "drive_prefix",
+        "backslash",
+        "nul",
+        "c0_control_character",
+        "windows_forbidden_character_less_than_greater_than_colon_double_quote_vertical_bar_question_mark_asterisk",
+        "empty_segment",
+        "dot_segment",
+        "dotdot_segment",
+        "segment_trailing_dot_or_space",
+        "windows_reserved_device_basename_even_with_extension_con_prn_aux_nul_com1_to_com9_lpt1_to_lpt9_case_insensitive",
+        "symlink",
+        "junction_or_reparse_point",
+        "directory_placeholder_entry"
+      ],
+      "validation_points": [
+        "archive_name_before_extraction",
+        "manifest_path_before_extraction",
+        "every_final_destination_segment_before_write"
+      ],
+      "collision_key": "NFC_then_unicode_default_casefold",
+      "collision_policy": "reject_exact_casefold_unicode_equivalent_and_windows_alias_collisions_before_extraction"
+    },
+    "normative_vector": {
+      "virtual_regular_files": [
+        {
+          "path": "__init__.py",
+          "utf8_text": "",
+          "size_bytes": 0,
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        {
+          "path": "spec_package.json",
+          "utf8_text": "{}",
+          "size_bytes": 2,
+          "sha256": "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a"
+        }
+      ],
+      "manifest_object": {
+        "manifest_version": "ldos-package-files:v1",
+        "algorithm": "sha256",
+        "files": [
+          {
+            "path": "__init__.py",
+            "size_bytes": 0,
+            "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+          },
+          {
+            "path": "spec_package.json",
+            "size_bytes": 2,
+            "sha256": "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a"
+          }
+        ]
+      },
+      "expected_utf8_text": "{\"algorithm\":\"sha256\",\"files\":[{\"path\":\"__init__.py\",\"sha256\":\"e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855\",\"size_bytes\":0},{\"path\":\"spec_package.json\",\"sha256\":\"44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a\",\"size_bytes\":2}],\"manifest_version\":\"ldos-package-files:v1\"}",
+      "expected_size_bytes": 309,
+      "expected_manifest_identity": "341768b7b77c9750752bd7c2007181ff84a4b9081ceb1282685f06282a14a37a",
+      "fixed_artifact_fixture": {
+        "purpose": "validator_identity_binding_vector_not_a_cross_build_reproducibility_contract",
+        "entry_order": [
+          "package_files.sha256.json",
+          "__init__.py",
+          "spec_package.json"
+        ],
+        "compression": "stored",
+        "timestamp": "1980-01-01T00:00:00",
+        "unix_regular_file_mode": "100644",
+        "expected_package_size_bytes": 667,
+        "expected_package_identity": "ef67276e8b8bdf2d52c5d572a6fb85bfd02feea6363ff6a12cc9675e97ffbf50"
+      }
+    },
+    "negative_vectors": [
+      {
+        "case": "registered_file_missing_from_archive",
+        "expected_error": "PACKAGE_FILE_MISSING"
+      },
+      {
+        "case": "unregistered_regular_file_in_archive",
+        "expected_error": "UNREGISTERED_PACKAGE_FILE"
+      },
+      {
+        "case": "actual_size_differs_from_manifest",
+        "expected_error": "PACKAGE_FILE_SIZE_MISMATCH"
+      },
+      {
+        "case": "actual_sha256_differs_from_manifest",
+        "expected_error": "PACKAGE_FILE_SHA256_MISMATCH"
+      },
+      {
+        "case": "exact_duplicate_archive_name",
+        "paths": [
+          "A.txt",
+          "A.txt"
+        ],
+        "expected_error": "DUPLICATE_PACKAGE_ENTRY"
+      },
+      {
+        "case": "ascii_casefold_collision",
+        "paths": [
+          "A.txt",
+          "a.txt"
+        ],
+        "expected_error": "PACKAGE_PATH_COLLISION"
+      },
+      {
+        "case": "nfc_unicode_casefold_collision",
+        "paths": [
+          "Å.txt",
+          "å.txt"
+        ],
+        "expected_error": "PACKAGE_PATH_COLLISION"
+      },
+      {
+        "case": "invalid_relative_path",
+        "paths": [
+          "../escape.txt"
+        ],
+        "expected_error": "INVALID_PACKAGE_PATH"
+      },
+      {
+        "case": "manifest_lists_itself",
+        "paths": [
+          "package_files.sha256.json"
+        ],
+        "expected_error": "MANIFEST_SELF_ENTRY_FORBIDDEN"
+      },
+      {
+        "case": "malformed_or_duplicate_key_manifest",
+        "input_utf8_text": "{\"algorithm\":\"sha256\",\"algorithm\":\"sha256\",\"files\":[],\"manifest_version\":\"ldos-package-files:v1\"}",
+        "expected_error": "INVALID_PACKAGE_MANIFEST"
+      },
+      {
+        "case": "windows_ads_segment",
+        "paths": [
+          "dir/file.txt:stream"
+        ],
+        "expected_error": "INVALID_PACKAGE_PATH"
+      },
+      {
+        "case": "windows_reserved_device_basename",
+        "paths": [
+          "CON.txt"
+        ],
+        "expected_error": "INVALID_PACKAGE_PATH"
+      },
+      {
+        "case": "windows_trailing_dot_or_space_alias",
+        "paths": [
+          "dir/name",
+          "dir/name."
+        ],
+        "expected_error": "INVALID_PACKAGE_PATH"
+      }
+    ]
+  },
+  "x-run-settlement-contract": {
+    "action": "close_failed_run",
+    "owner": "kernel",
+    "source_state": "FAILED",
+    "preconditions": {
+      "recovery_unresolved": false,
+      "formal_identity_confirmed": true,
+      "actionable_candidate": false,
+      "failure_report_persisted": true,
+      "diagnostics_and_history_persisted": true
+    },
+    "effects": [
+      "seal_failed_run",
+      "remove_active_run_json",
+      "preserve_previous_formal_identity",
+      "transition_to_IDLE"
+    ],
+    "failure_policy": "if_identity_is_unconfirmed_or_recovery_is_unresolved_reject_action_and_remain_FAILED_or_enter_RECOVERING"
+  },
+  "x-ui-section-binding-contract": {
+    "materials": {
+      "namespace": "material_id",
+      "min_items": 1
+    },
+    "candidate_deliverables": {
+      "namespace": "deliverable_id",
+      "min_items": 1
+    },
+    "formal_deliverables": {
+      "namespace": "deliverable_id",
+      "predicate": "formal_equals_true",
+      "min_items": 1
+    },
+    "user_report": {
+      "namespace": "deliverable_id",
+      "predicate": "kind_equals_text_report",
+      "min_items": 0
+    },
+    "state_history": {
+      "namespace": "non_null_state_artifact_id",
+      "min_items": 1,
+      "max_items": 1
+    },
+    "backup_restore": {
+      "namespace": "non_null_state_artifact_id",
+      "min_items": 1,
+      "max_items": 1
+    },
+    "run_controls": {
+      "namespace": "none",
+      "min_items": 0,
+      "max_items": 0
+    },
+    "machine_diagnostics": {
+      "namespace": "none",
+      "min_items": 0,
+      "max_items": 0
+    },
+    "guide": {
+      "namespace": "none",
+      "min_items": 0,
+      "max_items": 0
+    }
+  },
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "contract_version",
+    "package_id",
+    "package_version",
+    "display_name",
+    "required_kernel_contract",
+    "required_kernel_capabilities",
+    "provided_business_capabilities",
+    "trust_model",
+    "lifecycle",
+    "entrypoint",
+    "materials",
+    "material_ingress_policy",
+    "workspace",
+    "state_artifact",
+    "deliverables",
+    "ui",
+    "reports",
+    "package_format"
+  ],
+  "properties": {
+    "contract_version": {
+      "const": 2
+    },
+    "package_id": {
+      "$ref": "#/$defs/id"
+    },
+    "package_version": {
+      "type": "string",
+      "pattern": "^(0|[1-9][0-9]*)\\.(0|[1-9][0-9]*)\\.(0|[1-9][0-9]*)(?:-[0-9A-Za-z-]+(?:\\.[0-9A-Za-z-]+)*)?$",
+      "minLength": 5,
+      "maxLength": 80
+    },
+    "display_name": {
+      "$ref": "#/$defs/display_name"
+    },
+    "required_kernel_contract": {
+      "const": "phase-b-kernel:v1"
+    },
+    "required_kernel_capabilities": {
+      "$ref": "#/$defs/capability_list"
+    },
+    "provided_business_capabilities": {
+      "$ref": "#/$defs/capability_list"
+    },
+    "trust_model": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "model",
+        "filesystem",
+        "network",
+        "subprocess"
+      ],
+      "properties": {
+        "model": {
+          "const": "trusted_local_package"
+        },
+        "filesystem": {
+          "const": "assigned_workspace_only"
+        },
+        "network": {
+          "const": "kernel_services_only"
+        },
+        "subprocess": {
+          "const": "kernel_brokered_only"
+        }
+      }
+    },
+    "lifecycle": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "mode",
+        "commit_policy",
+        "supports_user_recovery"
+      ],
+      "properties": {
+        "mode": {
+          "enum": [
+            "generate_once",
+            "cumulative_update"
+          ]
+        },
+        "commit_policy": {
+          "enum": [
+            "atomic_output_set",
+            "backup_replace_verify"
+          ]
+        },
+        "supports_user_recovery": {
+          "type": "boolean"
+        }
+      }
+    },
+    "entrypoint": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "factory",
+        "protocol"
+      ],
+      "properties": {
+        "factory": {
+          "const": "__init__.py:create_spec_package"
+        },
+        "protocol": {
+          "enum": [
+            "phase-b-spec-package:v1",
+            "phase-b-spec-package:v2"
+          ],
+          "description": "v2 requires core 0.5.0 or later for structured user notices; core 0.5.0 retains v1 compatibility. Older strict v1 cores reject v2 before importing package code."
+        }
+      }
+    },
+    "materials": {
+      "type": "array",
+      "minItems": 1,
+      "maxItems": 32,
+      "items": {
+        "$ref": "#/$defs/material"
+      }
+    },
+    "material_ingress_policy": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "policy_id",
+        "max_bytes_per_material",
+        "identity_algorithm",
+        "mime_detection",
+        "snapshot_completion"
+      ],
+      "properties": {
+        "policy_id": {
+          "const": "phase-b-material-ingress:v1"
+        },
+        "max_bytes_per_material": {
+          "const": 67108864
+        },
+        "identity_algorithm": {
+          "const": "sha256"
+        },
+        "mime_detection": {
+          "const": "content_signature_only"
+        },
+        "snapshot_completion": {
+          "const": "atomic_rename_after_source_snapshot_size_mime_sha256_match"
+        }
+      }
+    },
+    "workspace": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "required_slots",
+        "external_input_policy",
+        "formal_output_policy"
+      ],
+      "properties": {
+        "required_slots": {
+          "type": "array",
+          "minItems": 6,
+          "uniqueItems": true,
+          "items": {
+            "enum": [
+              "input_snapshot",
+              "reference_snapshot",
+              "current_state",
+              "backup",
+              "candidate",
+              "formal_output",
+              "report",
+              "diagnostic",
+              "history"
+            ]
+          },
+          "allOf": [
+            {
+              "contains": {
+                "const": "input_snapshot"
+              }
+            },
+            {
+              "contains": {
+                "const": "candidate"
+              }
+            },
+            {
+              "contains": {
+                "const": "formal_output"
+              }
+            },
+            {
+              "contains": {
+                "const": "report"
+              }
+            },
+            {
+              "contains": {
+                "const": "diagnostic"
+              }
+            },
+            {
+              "contains": {
+                "const": "history"
+              }
+            }
+          ]
+        },
+        "external_input_policy": {
+          "const": "snapshot_read_only"
+        },
+        "formal_output_policy": {
+          "const": "kernel_atomic_publish_only"
+        }
+      }
+    },
+    "state_artifact": {
+      "oneOf": [
+        {
+          "type": "null"
+        },
+        {
+          "$ref": "#/$defs/state_artifact"
+        }
+      ]
+    },
+    "deliverables": {
+      "type": "array",
+      "minItems": 1,
+      "maxItems": 24,
+      "items": {
+        "$ref": "#/$defs/deliverable"
+      }
+    },
+    "ui": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "shell",
+        "tabs"
+      ],
+      "properties": {
+        "shell": {
+          "const": "streamlit-stable-shell:v1"
+        },
+        "tabs": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 8,
+          "items": {
+            "$ref": "#/$defs/ui_tab"
+          }
+        }
+      }
+    },
+    "reports": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "user_summary",
+        "user_detail",
+        "machine_diagnostics",
+        "run_history"
+      ],
+      "properties": {
+        "user_summary": {
+          "const": true
+        },
+        "user_detail": {
+          "const": true
+        },
+        "machine_diagnostics": {
+          "const": true
+        },
+        "run_history": {
+          "const": true
+        }
+      }
+    },
+    "package_format": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "format",
+        "extension",
+        "file_manifest",
+        "file_manifest_contract",
+        "manifest_serialization",
+        "manifest_scope",
+        "manifest_identity",
+        "package_identity",
+        "rebuild_policy",
+        "install_policy",
+        "dependency_policy"
+      ],
+      "properties": {
+        "format": {
+          "const": "ldos-spec-package-zip:v1"
+        },
+        "extension": {
+          "const": ".ldospkg"
+        },
+        "file_manifest": {
+          "const": "package_files.sha256.json"
+        },
+        "file_manifest_contract": {
+          "const": "ldos-package-files:v1"
+        },
+        "manifest_serialization": {
+          "const": "utf8-json-stable-v1"
+        },
+        "manifest_scope": {
+          "const": "all_regular_archive_files_except_manifest"
+        },
+        "manifest_identity": {
+          "const": "sha256_exact_manifest_bytes"
+        },
+        "package_identity": {
+          "const": "sha256_exact_ldospkg_bytes"
+        },
+        "rebuild_policy": {
+          "const": "fixed_artifact_sha_plus_rebuildable_content_manifest"
+        },
+        "install_policy": {
+          "const": "fixed_ldospkg_only_one_version_per_package_id"
+        },
+        "dependency_policy": {
+          "const": "application_supplied_only"
+        }
+      }
+    },
+    "execution_preferences": {
+      "description": "Optional measured package recommendation; explicit user configuration wins. New suites accept old manifests without this field. The runtime additionally requires native JSON integer tokens for counts.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "model_concurrency",
+        "model",
+        "endpoint",
+        "tested_at",
+        "material_count",
+        "evidence"
+      ],
+      "properties": {
+        "model_concurrency": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 32
+        },
+        "model": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 2048,
+          "pattern": "^\\S(?:[\\s\\S]*\\S)?(?![\\s\\S])"
+        },
+        "endpoint": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 2048,
+          "pattern": "^\\S(?:[\\s\\S]*\\S)?(?![\\s\\S])"
+        },
+        "tested_at": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 2048,
+          "pattern": "^\\S(?:[\\s\\S]*\\S)?(?![\\s\\S])"
+        },
+        "material_count": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "evidence": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 2048,
+          "pattern": "^\\S(?:[\\s\\S]*\\S)?(?![\\s\\S])"
+        }
+      }
+    },
+    "run_options": {
+      "type": "array",
+      "minItems": 1,
+      "maxItems": 8,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "option_id",
+          "label",
+          "help",
+          "default",
+          "choices"
+        ],
+        "properties": {
+          "option_id": {
+            "type": "string",
+            "pattern": "^[a-z0-9][a-z0-9._-]*$",
+            "maxLength": 80
+          },
+          "label": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 120
+          },
+          "help": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 1000
+          },
+          "default": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 80
+          },
+          "choices": {
+            "type": "array",
+            "minItems": 2,
+            "maxItems": 16,
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "value",
+                "label"
+              ],
+              "properties": {
+                "value": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 80
+                },
+                "label": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 120
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "allOf": [
+    {
+      "if": {
+        "properties": {
+          "lifecycle": {
+            "properties": {
+              "mode": {
+                "const": "generate_once"
+              }
+            },
+            "required": [
+              "mode"
+            ]
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "lifecycle": {
+            "properties": {
+              "commit_policy": {
+                "const": "atomic_output_set"
+              },
+              "supports_user_recovery": {
+                "const": false
+              }
+            }
+          },
+          "state_artifact": {
+            "type": "null"
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "lifecycle": {
+            "properties": {
+              "mode": {
+                "const": "cumulative_update"
+              }
+            },
+            "required": [
+              "mode"
+            ]
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "lifecycle": {
+            "properties": {
+              "commit_policy": {
+                "const": "backup_replace_verify"
+              },
+              "supports_user_recovery": {
+                "const": true
+              }
+            }
+          },
+          "workspace": {
+            "properties": {
+              "required_slots": {
+                "allOf": [
+                  {
+                    "contains": {
+                      "const": "current_state"
+                    }
+                  },
+                  {
+                    "contains": {
+                      "const": "backup"
+                    }
+                  }
+                ]
+              }
+            }
+          },
+          "state_artifact": {
+            "$ref": "#/$defs/state_artifact"
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "required": [
+          "run_options"
+        ]
+      },
+      "then": {
+        "properties": {
+          "required_kernel_capabilities": {
+            "contains": {
+              "const": "run.declared-options"
+            }
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "deliverables": {
+            "contains": {
+              "properties": {
+                "kind": {
+                  "const": "source_document"
+                }
+              },
+              "required": [
+                "kind"
+              ]
+            }
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "required_kernel_capabilities": {
+            "contains": {
+              "const": "outputs.source-documents"
+            }
+          }
+        }
+      }
+    }
+  ],
+  "$defs": {
+    "id": {
+      "type": "string",
+      "pattern": "^[a-z0-9][a-z0-9._-]*$",
+      "minLength": 1,
+      "maxLength": 80
+    },
+    "display_name": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 120,
+      "pattern": "^\\S(?:.*\\S)?$"
+    },
+    "capability_list": {
+      "type": "array",
+      "maxItems": 64,
+      "uniqueItems": true,
+      "items": {
+        "type": "string",
+        "pattern": "^[a-z0-9][a-z0-9._-]*$",
+        "minLength": 1,
+        "maxLength": 120
+      }
+    },
+    "media_type": {
+      "enum": [
+        "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+        "application/vnd.ms-excel",
+        "image/png",
+        "image/jpeg",
+        "application/pdf",
+        "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
+        "application/msword"
+      ]
+    },
+    "material": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "material_id",
+        "display_name",
+        "role",
+        "required",
+        "min_count",
+        "max_count",
+        "media_types",
+        "source_policy"
+      ],
+      "properties": {
+        "material_id": {
+          "$ref": "#/$defs/id"
+        },
+        "display_name": {
+          "$ref": "#/$defs/display_name"
+        },
+        "role": {
+          "enum": [
+            "primary_input",
+            "update_input",
+            "reference",
+            "current_state_import"
+          ]
+        },
+        "required": {
+          "type": "boolean"
+        },
+        "min_count": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 1000
+        },
+        "max_count": {
+          "oneOf": [
+            {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 1000
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "media_types": {
+          "type": "array",
+          "minItems": 1,
+          "uniqueItems": true,
+          "items": {
+            "$ref": "#/$defs/media_type"
+          }
+        },
+        "source_policy": {
+          "const": "snapshot_read_only"
+        }
+      }
+    },
+    "deliverable": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "deliverable_id",
+        "display_name",
+        "kind",
+        "required",
+        "formal",
+        "atomic_group",
+        "workspace_slot",
+        "producer"
+      ],
+      "properties": {
+        "deliverable_id": {
+          "$ref": "#/$defs/id"
+        },
+        "display_name": {
+          "$ref": "#/$defs/display_name"
+        },
+        "kind": {
+          "enum": [
+            "excel_workbook",
+            "json_report",
+            "text_report",
+            "source_document"
+          ]
+        },
+        "required": {
+          "type": "boolean"
+        },
+        "formal": {
+          "type": "boolean"
+        },
+        "atomic_group": {
+          "$ref": "#/$defs/id"
+        },
+        "workspace_slot": {
+          "enum": [
+            "formal_output",
+            "report"
+          ]
+        },
+        "producer": {
+          "enum": [
+            "package",
+            "kernel"
+          ]
+        }
+      },
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "formal": {
+                "const": true
+              }
+            },
+            "required": [
+              "formal"
+            ]
+          },
+          "then": {
+            "properties": {
+              "kind": {
+                "enum": [
+                  "excel_workbook",
+                  "source_document"
+                ]
+              },
+              "workspace_slot": {
+                "const": "formal_output"
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "kind": {
+                "enum": [
+                  "json_report",
+                  "text_report"
+                ]
+              }
+            },
+            "required": [
+              "kind"
+            ]
+          },
+          "then": {
+            "properties": {
+              "formal": {
+                "const": false
+              },
+              "workspace_slot": {
+                "const": "report"
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "kind": {
+                "const": "source_document"
+              }
+            },
+            "required": [
+              "kind"
+            ]
+          },
+          "then": {
+            "properties": {
+              "formal": {
+                "const": true
+              },
+              "workspace_slot": {
+                "const": "formal_output"
+              }
+            }
+          }
+        }
+      ]
+    },
+    "state_artifact": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "artifact_id",
+        "format",
+        "serialization",
+        "producer",
+        "workspace_slot",
+        "backup_slot",
+        "history_slot",
+        "identity_algorithm",
+        "atomic_group"
+      ],
+      "properties": {
+        "artifact_id": {
+          "const": "current_state"
+        },
+        "format": {
+          "const": "application/json"
+        },
+        "serialization": {
+          "const": "utf8-json-stable-v1"
+        },
+        "producer": {
+          "const": "kernel"
+        },
+        "workspace_slot": {
+          "const": "current_state"
+        },
+        "backup_slot": {
+          "const": "backup"
+        },
+        "history_slot": {
+          "const": "history"
+        },
+        "identity_algorithm": {
+          "const": "sha256"
+        },
+        "atomic_group": {
+          "$ref": "#/$defs/id"
+        }
+      }
+    },
+    "ui_tab": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "tab_id",
+        "title",
+        "sections"
+      ],
+      "properties": {
+        "tab_id": {
+          "$ref": "#/$defs/id"
+        },
+        "title": {
+          "$ref": "#/$defs/display_name"
+        },
+        "sections": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 12,
+          "items": {
+            "$ref": "#/$defs/ui_section"
+          }
+        }
+      }
+    },
+    "ui_section": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "section_id",
+        "kind",
+        "binding_ids",
+        "actions"
+      ],
+      "properties": {
+        "section_id": {
+          "$ref": "#/$defs/id"
+        },
+        "kind": {
+          "enum": [
+            "materials",
+            "run_controls",
+            "candidate_deliverables",
+            "formal_deliverables",
+            "user_report",
+            "machine_diagnostics",
+            "state_history",
+            "backup_restore",
+            "guide"
+          ]
+        },
+        "binding_ids": {
+          "type": "array",
+          "uniqueItems": true,
+          "maxItems": 32,
+          "items": {
+            "$ref": "#/$defs/id"
+          }
+        },
+        "actions": {
+          "type": "array",
+          "uniqueItems": true,
+          "maxItems": 16,
+          "items": {
+            "enum": [
+              "preflight",
+              "run",
+              "commit_candidate",
+              "discard_candidate",
+              "retry",
+              "close_failed_run",
+              "recover",
+              "open_input_directory",
+              "open_output_directory",
+              "open_report",
+              "open_diagnostics"
+            ]
+          }
+        }
+      }
+    }
+  },
+  "x-semantic-rules": [
+    "material_id values must be unique within materials; deliverable_id values must be unique within deliverables; tab_id values must be unique within tabs; section_id values must be unique within sections; a non-null state artifact id follows its singleton lifecycle contract; different typed namespaces may legally reuse the same literal value",
+    "material role is a reusable category and distinct material_id values may legally share primary_input, update_input, reference or current_state_import",
+    "actions must be unique within each ui section; the same action may appear in different sections only when each binding remains valid",
+    "required=true requires min_count greater than zero; max_count must be null or greater than or equal to min_count",
+    "ui binding_ids must obey x-ui-section-binding-contract: materials use material IDs; candidate_deliverables use deliverable IDs; formal_deliverables use formal=true deliverable IDs; user_report is empty or uses text_report deliverable IDs; state_history and backup_restore each use exactly one non-null state artifact ID; run_controls, machine_diagnostics and guide are empty",
+    "every package must use phase-b-material-ingress:v1 with 67108864-byte limit, content-signature MIME detection and SHA-256 snapshot identity; the shared allowlist is XLSX, XLS, PNG, JPEG, PDF, DOCX and DOC while each package declares only the subset it actually accepts",
+    "every formal=true business deliverable must use kind excel_workbook and workspace_slot formal_output; text_report and json_report are non-formal report assets only",
+    "generate_once packages must declare state_artifact null and must not declare current_state, backup_restore or recover",
+    "cumulative_update packages must declare the kernel-managed formal state artifact, current_state, backup, state_history and backup_restore",
+    "the cumulative state artifact atomic_group must equal the single atomic group used by every formal required deliverable",
+    "package_files.sha256.json is at archive root, excludes itself, uses utf8-json-stable-v1 and lists every other regular archive file exactly once",
+    "installer accepts only a fixed .ldospkg, recomputes manifest_identity and package_identity from that same artifact and rejects invalid Windows-safe paths, duplicate entries, NFC, Unicode casefold or Windows alias collisions, symlinks, reparse points, missing or extra files and size or hash mismatch",
+    "close_failed_run is kernel-owned and transitions FAILED to IDLE only when no recovery is unresolved, prior formal identity is confirmed, no actionable candidate remains and failure report, diagnostics and history are persisted",
+    "unknown contract versions and unknown fields fail closed"
+  ],
+  "examples": [
+    {
+      "contract_version": 2,
+      "package_id": "invoice-pl",
+      "package_version": "0.1.0",
+      "display_name": "Invoice / Packing List",
+      "required_kernel_contract": "phase-b-kernel:v1",
+      "required_kernel_capabilities": [
+        "ai.text.generate",
+        "workbook.materialize",
+        "workbook.render",
+        "outputs.atomic.publish"
+      ],
+      "provided_business_capabilities": [
+        "invoice-pl.document-data.prepare",
+        "invoice-pl.documents.generate"
+      ],
+      "trust_model": {
+        "model": "trusted_local_package",
+        "filesystem": "assigned_workspace_only",
+        "network": "kernel_services_only",
+        "subprocess": "kernel_brokered_only"
+      },
+      "lifecycle": {
+        "mode": "generate_once",
+        "commit_policy": "atomic_output_set",
+        "supports_user_recovery": false
+      },
+      "entrypoint": {
+        "factory": "__init__.py:create_spec_package",
+        "protocol": "phase-b-spec-package:v1"
+      },
+      "materials": [
+        {
+          "material_id": "shipping_pi",
+          "display_name": "Shipping PI",
+          "role": "primary_input",
+          "required": true,
+          "min_count": 1,
+          "max_count": 1,
+          "media_types": [
+            "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+            "application/vnd.ms-excel"
+          ],
+          "source_policy": "snapshot_read_only"
+        },
+        {
+          "material_id": "factory_packing_lists",
+          "display_name": "Factory Packing Lists",
+          "role": "primary_input",
+          "required": true,
+          "min_count": 1,
+          "max_count": null,
+          "media_types": [
+            "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+            "application/vnd.ms-excel"
+          ],
+          "source_policy": "snapshot_read_only"
+        }
+      ],
+      "material_ingress_policy": {
+        "policy_id": "phase-b-material-ingress:v1",
+        "max_bytes_per_material": 67108864,
+        "identity_algorithm": "sha256",
+        "mime_detection": "content_signature_only",
+        "snapshot_completion": "atomic_rename_after_source_snapshot_size_mime_sha256_match"
+      },
+      "workspace": {
+        "required_slots": [
+          "input_snapshot",
+          "candidate",
+          "formal_output",
+          "report",
+          "diagnostic",
+          "history"
+        ],
+        "external_input_policy": "snapshot_read_only",
+        "formal_output_policy": "kernel_atomic_publish_only"
+      },
+      "state_artifact": null,
+      "deliverables": [
+        {
+          "deliverable_id": "invoice",
+          "display_name": "Invoice",
+          "kind": "excel_workbook",
+          "required": true,
+          "formal": true,
+          "atomic_group": "business_outputs",
+          "workspace_slot": "formal_output",
+          "producer": "package"
+        },
+        {
+          "deliverable_id": "packing_list",
+          "display_name": "Packing List",
+          "kind": "excel_workbook",
+          "required": true,
+          "formal": true,
+          "atomic_group": "business_outputs",
+          "workspace_slot": "formal_output",
+          "producer": "package"
+        }
+      ],
+      "ui": {
+        "shell": "streamlit-stable-shell:v1",
+        "tabs": [
+          {
+            "tab_id": "work",
+            "title": "项目与材料",
+            "sections": [
+              {
+                "section_id": "inputs",
+                "kind": "materials",
+                "binding_ids": [
+                  "shipping_pi",
+                  "factory_packing_lists"
+                ],
+                "actions": [
+                  "open_input_directory"
+                ]
+              },
+              {
+                "section_id": "run",
+                "kind": "run_controls",
+                "binding_ids": [],
+                "actions": [
+                  "preflight",
+                  "run",
+                  "retry",
+                  "close_failed_run"
+                ]
+              }
+            ]
+          },
+          {
+            "tab_id": "results",
+            "title": "候选与结果",
+            "sections": [
+              {
+                "section_id": "candidate",
+                "kind": "candidate_deliverables",
+                "binding_ids": [
+                  "invoice",
+                  "packing_list"
+                ],
+                "actions": [
+                  "commit_candidate",
+                  "discard_candidate"
+                ]
+              },
+              {
+                "section_id": "formal",
+                "kind": "formal_deliverables",
+                "binding_ids": [
+                  "invoice",
+                  "packing_list"
+                ],
+                "actions": [
+                  "open_output_directory"
+                ]
+              }
+            ]
+          },
+          {
+            "tab_id": "reports",
+            "title": "报告与诊断",
+            "sections": [
+              {
+                "section_id": "user_report",
+                "kind": "user_report",
+                "binding_ids": [],
+                "actions": [
+                  "open_report"
+                ]
+              },
+              {
+                "section_id": "diagnostics",
+                "kind": "machine_diagnostics",
+                "binding_ids": [],
+                "actions": [
+                  "open_diagnostics"
+                ]
+              },
+              {
+                "section_id": "guide",
+                "kind": "guide",
+                "binding_ids": [],
+                "actions": []
+              }
+            ]
+          }
+        ]
+      },
+      "reports": {
+        "user_summary": true,
+        "user_detail": true,
+        "machine_diagnostics": true,
+        "run_history": true
+      },
+      "package_format": {
+        "format": "ldos-spec-package-zip:v1",
+        "extension": ".ldospkg",
+        "file_manifest": "package_files.sha256.json",
+        "file_manifest_contract": "ldos-package-files:v1",
+        "manifest_serialization": "utf8-json-stable-v1",
+        "manifest_scope": "all_regular_archive_files_except_manifest",
+        "manifest_identity": "sha256_exact_manifest_bytes",
+        "package_identity": "sha256_exact_ldospkg_bytes",
+        "rebuild_policy": "fixed_artifact_sha_plus_rebuildable_content_manifest",
+        "install_policy": "fixed_ldospkg_only_one_version_per_package_id",
+        "dependency_policy": "application_supplied_only"
+      }
+    },
+    {
+      "contract_version": 2,
+      "package_id": "shipped_purchase_order_management",
+      "package_version": "0.1.0",
+      "display_name": "已出货采购订单管理表",
+      "required_kernel_contract": "phase-b-kernel:v1",
+      "required_kernel_capabilities": [
+        "ai.text.generate",
+        "workbook.materialize",
+        "workbook.render",
+        "outputs.atomic.publish",
+        "state.backup-replace-verify"
+      ],
+      "provided_business_capabilities": [
+        "shipped-po-management.document-data.prepare",
+        "shipped-po-management.cumulative.update"
+      ],
+      "trust_model": {
+        "model": "trusted_local_package",
+        "filesystem": "assigned_workspace_only",
+        "network": "kernel_services_only",
+        "subprocess": "kernel_brokered_only"
+      },
+      "lifecycle": {
+        "mode": "cumulative_update",
+        "commit_policy": "backup_replace_verify",
+        "supports_user_recovery": true
+      },
+      "entrypoint": {
+        "factory": "__init__.py:create_spec_package",
+        "protocol": "phase-b-spec-package:v1"
+      },
+      "materials": [
+        {
+          "material_id": "shipment_updates",
+          "display_name": "本次更新材料",
+          "role": "update_input",
+          "required": true,
+          "min_count": 1,
+          "max_count": null,
+          "media_types": [
+            "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+            "application/vnd.ms-excel"
+          ],
+          "source_policy": "snapshot_read_only"
+        },
+        {
+          "material_id": "business_references",
+          "display_name": "基础资料",
+          "role": "reference",
+          "required": true,
+          "min_count": 2,
+          "max_count": null,
+          "media_types": [
+            "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+            "application/vnd.ms-excel"
+          ],
+          "source_policy": "snapshot_read_only"
+        },
+        {
+          "material_id": "historical_state_import",
+          "display_name": "历史状态导入",
+          "role": "current_state_import",
+          "required": false,
+          "min_count": 0,
+          "max_count": 1,
+          "media_types": [
+            "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"
+          ],
+          "source_policy": "snapshot_read_only"
+        }
+      ],
+      "material_ingress_policy": {
+        "policy_id": "phase-b-material-ingress:v1",
+        "max_bytes_per_material": 67108864,
+        "identity_algorithm": "sha256",
+        "mime_detection": "content_signature_only",
+        "snapshot_completion": "atomic_rename_after_source_snapshot_size_mime_sha256_match"
+      },
+      "workspace": {
+        "required_slots": [
+          "input_snapshot",
+          "reference_snapshot",
+          "current_state",
+          "backup",
+          "candidate",
+          "formal_output",
+          "report",
+          "diagnostic",
+          "history"
+        ],
+        "external_input_policy": "snapshot_read_only",
+        "formal_output_policy": "kernel_atomic_publish_only"
+      },
+      "state_artifact": {
+        "artifact_id": "current_state",
+        "format": "application/json",
+        "serialization": "utf8-json-stable-v1",
+        "producer": "kernel",
+        "workspace_slot": "current_state",
+        "backup_slot": "backup",
+        "history_slot": "history",
+        "identity_algorithm": "sha256",
+        "atomic_group": "business_state_commit"
+      },
+      "deliverables": [
+        {
+          "deliverable_id": "management_workbook",
+          "display_name": "已出货采购订单管理表",
+          "kind": "excel_workbook",
+          "required": true,
+          "formal": true,
+          "atomic_group": "business_state_commit",
+          "workspace_slot": "formal_output",
+          "producer": "package"
+        },
+        {
+          "deliverable_id": "profit_interface_workbook",
+          "display_name": "B_采购已出货订单报表",
+          "kind": "excel_workbook",
+          "required": true,
+          "formal": true,
+          "atomic_group": "business_state_commit",
+          "workspace_slot": "formal_output",
+          "producer": "package"
+        },
+        {
+          "deliverable_id": "user_detail_report",
+          "display_name": "用户详细报告",
+          "kind": "text_report",
+          "required": true,
+          "formal": false,
+          "atomic_group": "run_reports",
+          "workspace_slot": "report",
+          "producer": "package"
+        }
+      ],
+      "ui": {
+        "shell": "streamlit-stable-shell:v1",
+        "tabs": [
+          {
+            "tab_id": "work",
+            "title": "项目与材料",
+            "sections": [
+              {
+                "section_id": "inputs",
+                "kind": "materials",
+                "binding_ids": [
+                  "shipment_updates",
+                  "business_references",
+                  "historical_state_import"
+                ],
+                "actions": [
+                  "open_input_directory"
+                ]
+              },
+              {
+                "section_id": "run",
+                "kind": "run_controls",
+                "binding_ids": [],
+                "actions": [
+                  "preflight",
+                  "run",
+                  "retry",
+                  "close_failed_run"
+                ]
+              }
+            ]
+          },
+          {
+            "tab_id": "results",
+            "title": "候选与结果",
+            "sections": [
+              {
+                "section_id": "candidate",
+                "kind": "candidate_deliverables",
+                "binding_ids": [
+                  "management_workbook",
+                  "profit_interface_workbook",
+                  "user_detail_report"
+                ],
+                "actions": [
+                  "commit_candidate",
+                  "discard_candidate"
+                ]
+              },
+              {
+                "section_id": "formal",
+                "kind": "formal_deliverables",
+                "binding_ids": [
+                  "management_workbook",
+                  "profit_interface_workbook"
+                ],
+                "actions": [
+                  "open_output_directory"
+                ]
+              }
+            ]
+          },
+          {
+            "tab_id": "history",
+            "title": "状态与恢复",
+            "sections": [
+              {
+                "section_id": "state_history",
+                "kind": "state_history",
+                "binding_ids": [
+                  "current_state"
+                ],
+                "actions": []
+              },
+              {
+                "section_id": "backup_restore",
+                "kind": "backup_restore",
+                "binding_ids": [
+                  "current_state"
+                ],
+                "actions": [
+                  "recover"
+                ]
+              }
+            ]
+          },
+          {
+            "tab_id": "reports",
+            "title": "报告与诊断",
+            "sections": [
+              {
+                "section_id": "user_report",
+                "kind": "user_report",
+                "binding_ids": [
+                  "user_detail_report"
+                ],
+                "actions": [
+                  "open_report"
+                ]
+              },
+              {
+                "section_id": "diagnostics",
+                "kind": "machine_diagnostics",
+                "binding_ids": [],
+                "actions": [
+                  "open_diagnostics"
+                ]
+              },
+              {
+                "section_id": "guide",
+                "kind": "guide",
+                "binding_ids": [],
+                "actions": []
+              }
+            ]
+          }
+        ]
+      },
+      "reports": {
+        "user_summary": true,
+        "user_detail": true,
+        "machine_diagnostics": true,
+        "run_history": true
+      },
+      "package_format": {
+        "format": "ldos-spec-package-zip:v1",
+        "extension": ".ldospkg",
+        "file_manifest": "package_files.sha256.json",
+        "file_manifest_contract": "ldos-package-files:v1",
+        "manifest_serialization": "utf8-json-stable-v1",
+        "manifest_scope": "all_regular_archive_files_except_manifest",
+        "manifest_identity": "sha256_exact_manifest_bytes",
+        "package_identity": "sha256_exact_ldospkg_bytes",
+        "rebuild_policy": "fixed_artifact_sha_plus_rebuildable_content_manifest",
+        "install_policy": "fixed_ldospkg_only_one_version_per_package_id",
+        "dependency_policy": "application_supplied_only"
+      }
+    }
+  ]
+}

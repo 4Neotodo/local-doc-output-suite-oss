@@ -1,0 +1,8 @@
+本次选择了客户产品包装基础表更新。沿用实际 PL 的 customs_rows 和原件定位，记录可供下次参考的单箱（carton）或单型号整托（single_product_pallet）观察。混托整体尺寸、重量、材积不属于其中某个单品；混托内独立有据的单箱可交接。未知的包装性质、身份或数值留空，说明实际缺项。
+
+将 packing_observations 记在对应货物行。口径和托组成员由你结合原表判断。同一整托在一个成员行记一次，多行共同组成时附 member_rows。来源定位写在实际取值旁，口径依据另有位置可用 scope_proof 注明。客户代码和名称、工厂身份、客户型号、完整货描及 invoice_no 都取实际所对应原件；同票共用身份可指向原件表头或组头。
+
+fields 的 quantity 是每箱或每托装量，length/width/height 是包装外廓尺寸，net/gross 是单箱或单托重量，volume 是单箱或单托材积。给原始单元格 ref；同一格有多轴时指出对应数值。长度、重量、材积保留单位和来源；单位若在另一个表头，用 unit_ref 指出。只有本次同范围总值及包装个数均明确时才提交 divide_by 的原格供折算，尺寸不能均摊。有含托或不含托等说明时保留，原件写零照录。
+每箱量、每托量与整行合计分别按原栏业务含义及实际覆盖范围取值；跨多托的行合计仍是多托总量。有独立原据的单箱与单品托观察可以同时保留，不能因一行属于托组而把其纸箱字段改成单托字段。
+
+同一范围重复的单箱字段可放在 pl_layout.cartons，例 [{"rows":[适用货物行号],"fields":{"quantity":{"column":原列号},"length":{"column":原列号,"part":1,"separator":"实际分隔符","unit":"实际单位","unit_ref":{"cell":"单位原格"}}}}]。同一多轴原格的各轴可分别给 part（从1起），顺序由原件含义决定。省略适用 rows 表示该 pl_layout 全部货物行。若单箱量由同一行的整行总值与箱数换算，该字段给 column、unit、unit_ref 及 divide_by（箱数所在原列号）。不要用托盘体积或托盘重量折算纸箱。旧逐行写法仍为 customs_rows[].packing_observations=[{"basis":"carton 或 single_product_pallet","fields":{"quantity":{"ref":{"cell":"数值原格"}}}}]。观察须在上述取值键中，issues 只保留不确定处。

@@ -1,0 +1,8 @@
+{
+  "model_concurrency": 20,
+  "model": "deepseek-v4.1-flash",
+  "endpoint": "https://ark.cn-beijing.volces.com/api/plan/v3/chat/completions",
+  "tested_at": "2026-12-23",
+  "material_count": 2,
+  "evidence": "User decision 2026-12-23: default 20; the former 5 was inherited from an Invoice/PL test. Checked with the guide sample. This package reads its PIs one after another, so the value is an upper limit and does not add parallel requests. Explicit user settings remain authoritative."
+}

@@ -1,0 +1,128 @@
+{
+  "schema_version": "ldos-native-dependency-inputs:v1",
+  "platform": "win_amd64",
+  "tools": {
+    "libreoffice": {
+      "publisher": "The Document Foundation",
+      "version": "26.8.0.3",
+      "distribution_version": "26.8.0",
+      "filename": "LibreOffice_26.8.0_Win_x86-64.msi",
+      "url": "https://download.documentfoundation.org/libreoffice/stable/26.8.0/win/x86_64/LibreOffice_26.8.0_Win_x86-64.msi",
+      "bytes": 374906880,
+      "sha256": "4aa6c6e1895f4055104effcb556bd3362d20c6ad707c149543304f395ef9db95",
+      "method": "msi_admin_extract_then_app_local_crt",
+      "executable_relative_path": "program/soffice.com",
+      "crt_projection": [
+        {
+          "path": "System64/concrt140.dll",
+          "bytes": 324208,
+          "sha256": "2405355f0a58067b258f8df33c327e3a3d716eaac5a3a5aebb757842d85bd376",
+          "machine": "0x8664",
+          "destination": "program/concrt140.dll"
+        },
+        {
+          "path": "System64/msvcp140.dll",
+          "bytes": 557728,
+          "sha256": "0f885b509a685d2bbfa652fed26b5fb31d88fbdab0a978c641d1c7b8aa460aa9",
+          "machine": "0x8664",
+          "destination": "program/msvcp140.dll"
+        },
+        {
+          "path": "System64/msvcp140_1.dll",
+          "bytes": 35952,
+          "sha256": "bfad5aef4c63a669e3c140655cdfdf395b6c979b400a447bd5dcb65ed8826c3d",
+          "machine": "0x8664",
+          "destination": "program/msvcp140_1.dll"
+        },
+        {
+          "path": "System64/msvcp140_2.dll",
+          "bytes": 280200,
+          "sha256": "3ea06f0ee098b4823cb79599df3780e7f23cce52c19aac31d2a0d47efe33a5e9",
+          "machine": "0x8664",
+          "destination": "program/msvcp140_2.dll"
+        },
+        {
+          "path": "System64/msvcp140_atomic_wait.dll",
+          "bytes": 50304,
+          "sha256": "640b2aefced484d0368eea5bdd06addd0658a3a70a49256e560d6923b404a479",
+          "machine": "0x8664",
+          "destination": "program/msvcp140_atomic_wait.dll"
+        },
+        {
+          "path": "System64/msvcp140_codecvt_ids.dll",
+          "bytes": 31872,
+          "sha256": "f2069a52880ec885ee7f0511186100eb7fada0411a2b4948fafea7735b878a18",
+          "machine": "0x8664",
+          "destination": "program/msvcp140_codecvt_ids.dll"
+        },
+        {
+          "path": "System64/vccorlib140.dll",
+          "bytes": 352384,
+          "sha256": "19839407c3fdbc824e5bce189bf68ddf8097f12ec28b757797ffa0415c144ddd",
+          "machine": "0x8664",
+          "destination": "program/vccorlib140.dll"
+        },
+        {
+          "path": "System64/vcruntime140.dll",
+          "bytes": 124544,
+          "sha256": "d5e4d9a3e835fa679450145d6a7d94e36573a509317111904d9b3712c30d9066",
+          "machine": "0x8664",
+          "destination": "program/vcruntime140.dll"
+        },
+        {
+          "path": "System64/vcruntime140_1.dll",
+          "bytes": 49792,
+          "sha256": "1f2d41c4aa5db0bc33ebf7b66d72943a817d7ce6cbe880502a9403823633093f",
+          "machine": "0x8664",
+          "destination": "program/vcruntime140_1.dll"
+        },
+        {
+          "path": "System64/vcruntime140_threads.dll",
+          "bytes": 38528,
+          "sha256": "219915cf20822f34d5e7c1fdd4e21ae7f3396881096c51036225fb8f84b47afa",
+          "machine": "0x8664",
+          "destination": "program/vcruntime140_threads.dll"
+        }
+      ],
+      "license_files": [
+        "LICENSE.html",
+        "license.txt",
+        "NOTICE"
+      ],
+      "minimum_preparation_free_bytes": 3221225472,
+      "installation_timeout_seconds": 600,
+      "download_timeout_seconds": 600,
+      "download_urls": [
+        "https://mirrors.tuna.tsinghua.edu.cn/libreoffice/stable/26.8.0/win/x86_64/LibreOffice_26.8.0_Win_x86-64.msi",
+        "https://download.documentfoundation.org/libreoffice/stable/26.8.0/win/x86_64/LibreOffice_26.8.0_Win_x86-64.msi",
+        "https://downloadarchive.documentfoundation.org/libreoffice/old/26.8.0.3/win/x86_64/LibreOffice_26.8.0.3_Win_x86-64.msi"
+      ]
+    },
+    "pdftoppm": {
+      "publisher": "oschwartz10612/poppler-windows; conda-forge binaries assembled by repository publisher (not Poppler upstream official Windows build)",
+      "version": "26.07.0-0",
+      "filename": "Release-26.07.0-0.zip",
+      "url": "https://github.com/oschwartz10612/poppler-windows/releases/download/v26.07.0-0/Release-26.07.0-0.zip",
+      "release_commit": "109a0191d527f0a62a6e4dd11ed4baaf23d58949",
+      "bytes": 42202938,
+      "sha256": "a711b0563b06edc488583d28198b6734c5a494afbbd1b9d87d3d2866062fb7e2",
+      "method": "complete_zip_extract",
+      "archive_member_count": 558,
+      "file_count": 552,
+      "uncompressed_bytes": 123376799,
+      "executable_relative_path": "poppler-26.07.0/Library/bin/pdftoppm.exe",
+      "executable_sha256": "8a44c3c7939b624455667485dff9f15d36f09b100c34c70873d2dfb27c346fad",
+      "license_files": [
+        "poppler-26.07.0/share/poppler/COPYING",
+        "poppler-26.07.0/share/poppler/COPYING.adobe",
+        "poppler-26.07.0/share/poppler/COPYING.gpl2"
+      ],
+      "minimum_preparation_free_bytes": 268435456,
+      "installation_timeout_seconds": 120,
+      "download_timeout_seconds": 600,
+      "download_urls": [
+        "https://github.com/oschwartz10612/poppler-windows/releases/download/v26.07.0-0/Release-26.07.0-0.zip"
+      ]
+    }
+  }
+}

@@ -1,0 +1,11 @@
+{
+  "policy": "bl-whole-source-bounded:v2",
+  "mode": "whole_source",
+  "initial_effort": "high",
+  "extract_initial_effort": "low",
+  "relate_initial_effort": "low",
+  "po_selection_effort": "low",
+  "binding_review_effort": "low",
+  "review_effort": "high",
+  "max_concurrency": 32
+}

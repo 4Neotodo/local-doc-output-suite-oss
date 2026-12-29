@@ -1,0 +1,59 @@
+{
+  "year": 2019,
+  "source_url": "http://www.gov.cn/xinwen/2018-12/06/content_5346287.htm",
+  "source_urls": [
+    "http://www.gov.cn/xinwen/2018-12/06/content_5346287.htm",
+    "http://www.gov.cn/zhengce/content/2019-03/22/content_5375877.htm",
+    "https://app.www.gov.cn/govdata/gov/201903/22/436883/article.html",
+    "http://www.gov.cn/zhengce/content/2019-11/21/content_5454164.htm",
+    "http://www.gov.cn/zhengce/content/2020-01/27/content_5472352.htm",
+    "https://app.www.gov.cn/govdata/gov/202001/27/453442/article.html"
+  ],
+  "source_title": "2019年国家放假及补班安排（含后续调整和跨年通知）",
+  "dataset_commit": "54efbd4b6d8736bcb26bb88d3cd76ddc4c083e84",
+  "holidays": [
+    [
+      "2019-01-01",
+      "2019-01-01",
+      "元旦"
+    ],
+    [
+      "2019-02-04",
+      "2019-02-10",
+      "春节"
+    ],
+    [
+      "2019-04-05",
+      "2019-04-07",
+      "清明节"
+    ],
+    [
+      "2019-05-01",
+      "2019-05-04",
+      "劳动节"
+    ],
+    [
+      "2019-06-07",
+      "2019-06-09",
+      "端午节"
+    ],
+    [
+      "2019-09-13",
+      "2019-09-15",
+      "中秋节"
+    ],
+    [
+      "2019-10-01",
+      "2019-10-07",
+      "国庆节"
+    ]
+  ],
+  "workdays": [
+    "2019-02-02",
+    "2019-02-03",
+    "2019-04-28",
+    "2019-05-05",
+    "2019-09-29",
+    "2019-10-12"
+  ]
+}

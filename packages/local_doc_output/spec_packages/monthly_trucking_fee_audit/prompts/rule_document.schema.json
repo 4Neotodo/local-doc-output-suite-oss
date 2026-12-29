@@ -1,0 +1,223 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "月结拖车费基础档整理结果（包内数据，不是公共manifest）",
+  "description": "起稿输出完整清单（本结构根部）；审稿定稿只输出对初稿的修改（$defs.review_edits），由程序机械地应用到初稿上得到最终稿。来源清单、版本、原文由程序补充，模型不输出。",
+  "type": "object",
+  "required": [
+    "rules",
+    "ignored",
+    "issues"
+  ],
+  "properties": {
+    "rules": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/rule"
+      }
+    },
+    "ignored": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/ignored"
+      }
+    },
+    "issues": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/issue"
+      }
+    }
+  },
+  "$defs": {
+    "rule": {
+      "type": "object",
+      "required": [
+        "id",
+        "kind",
+        "fee",
+        "scope",
+        "standard",
+        "refs"
+      ],
+      "properties": {
+        "id": {
+          "type": "string"
+        },
+        "kind": {
+          "type": "string"
+        },
+        "fee": {
+          "type": "string"
+        },
+        "scope": {
+          "type": "string"
+        },
+        "standard": {
+          "type": "string"
+        },
+        "relations": {
+          "type": "string"
+        },
+        "needs": {
+          "type": "string"
+        },
+        "refs": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "string"
+          }
+        },
+        "unresolved": {
+          "type": "string"
+        }
+      }
+    },
+    "ignored": {
+      "type": "object",
+      "required": [
+        "refs",
+        "why"
+      ],
+      "properties": {
+        "refs": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "string"
+          }
+        },
+        "why": {
+          "type": "string"
+        }
+      }
+    },
+    "issue": {
+      "type": "object",
+      "required": [
+        "type",
+        "refs",
+        "text"
+      ],
+      "properties": {
+        "type": {
+          "type": "string",
+          "enum": [
+            "源冲突",
+            "源信息不足"
+          ]
+        },
+        "refs": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "text": {
+          "type": "string"
+        },
+        "rules": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        }
+      }
+    },
+    "review_edits": {
+      "description": "审稿定稿（及补正重问）的输出。未改动的规则不重复输出。",
+      "type": "object",
+      "required": [
+        "add",
+        "fix",
+        "drop",
+        "issues"
+      ],
+      "properties": {
+        "add": {
+          "description": "初稿漏掉的新规则；编号与已有编号重复时程序改用未用编号",
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/rule"
+          }
+        },
+        "fix": {
+          "description": "按初稿规则 id 给出要整体替换的字段，未给的字段不变",
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": [
+              "id"
+            ],
+            "properties": {
+              "id": {
+                "type": "string"
+              },
+              "kind": {
+                "type": "string"
+              },
+              "fee": {
+                "type": "string"
+              },
+              "scope": {
+                "type": "string"
+              },
+              "standard": {
+                "type": "string"
+              },
+              "relations": {
+                "type": "string"
+              },
+              "needs": {
+                "type": "string"
+              },
+              "refs": {
+                "type": "array",
+                "minItems": 1,
+                "items": {
+                  "type": "string"
+                }
+              },
+              "unresolved": {
+                "type": "string"
+              }
+            },
+            "additionalProperties": false
+          }
+        },
+        "drop": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": [
+              "id",
+              "why"
+            ],
+            "properties": {
+              "id": {
+                "type": "string"
+              },
+              "why": {
+                "type": "string"
+              }
+            }
+          }
+        },
+        "issues": {
+          "description": "最终的完整清单，替换初稿的 issues",
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/issue"
+          }
+        },
+        "ignored": {
+          "description": "可省略；给出时为改后的完整清单，替换初稿的 ignored",
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/ignored"
+          }
+        }
+      }
+    }
+  }
+}

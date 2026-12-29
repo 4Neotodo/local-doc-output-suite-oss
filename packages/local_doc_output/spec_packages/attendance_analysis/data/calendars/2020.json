@@ -1,0 +1,52 @@
+{
+  "year": 2020,
+  "source_url": "http://www.gov.cn/zhengce/content/2019-11/21/content_5454164.htm",
+  "source_urls": [
+    "http://www.gov.cn/zhengce/content/2019-11/21/content_5454164.htm",
+    "http://www.gov.cn/zhengce/content/2020-01/27/content_5472352.htm",
+    "https://app.www.gov.cn/govdata/gov/202001/27/453442/article.html",
+    "http://www.gov.cn/zhengce/content/2020-11/25/content_5564127.htm"
+  ],
+  "source_title": "2020年国家放假及补班安排（含后续调整和跨年通知）",
+  "dataset_commit": "54efbd4b6d8736bcb26bb88d3cd76ddc4c083e84",
+  "holidays": [
+    [
+      "2020-01-01",
+      "2020-01-01",
+      "元旦"
+    ],
+    [
+      "2020-01-24",
+      "2020-02-02",
+      "春节"
+    ],
+    [
+      "2020-04-04",
+      "2020-04-06",
+      "清明节"
+    ],
+    [
+      "2020-05-01",
+      "2020-05-05",
+      "劳动节"
+    ],
+    [
+      "2020-06-25",
+      "2020-06-27",
+      "端午节"
+    ],
+    [
+      "2020-10-01",
+      "2020-10-08",
+      "国庆节"
+    ]
+  ],
+  "workdays": [
+    "2020-01-19",
+    "2020-04-26",
+    "2020-05-09",
+    "2020-06-28",
+    "2020-09-27",
+    "2020-10-10"
+  ]
+}

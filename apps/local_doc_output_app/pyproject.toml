@@ -1,0 +1,40 @@
+[build-system]
+requires = ["setuptools>=68", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "local-doc-output-app"
+version = "0.29.0"
+description = "Shared local desktop shell over the Phase B document runtime."
+requires-python = ">=3.11"
+dependencies = [
+  "local-doc-output",
+  "openpyxl>=3.1,<4",
+  "pillow>=10,<13",
+  "pypdf>=4,<7",
+  "pymupdf>=1.26,<2",
+  "streamlit>=1.36,<2",
+]
+
+[project.scripts]
+ldos-app = "local_doc_output_app.__main__:main"
+ldos-phase-b = "local_doc_output_app.__main__:phase_b_main"
+ldos-start = "local_doc_output_app.__main__:start_main"
+ldos-resume = "local_doc_output_app.__main__:resume_main"
+ldos-config = "local_doc_output_app.__main__:config_main"
+ldos-uninstall = "local_doc_output_app.__main__:uninstall_main"
+
+[tool.setuptools]
+package-dir = {"" = "src"}
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+markers = [
+  "integration: exercises an application-supplied native adapter",
+]
+
+[tool.setuptools.package-data]
+local_doc_output_app = ["APP_BUNDLE_IDENTITY.json"]

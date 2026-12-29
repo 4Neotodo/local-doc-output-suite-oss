@@ -1,0 +1,250 @@
+{
+  "contract_version": 2,
+  "package_id": "monthly_trucking_fee_audit",
+  "package_version": "0.2.4",
+  "display_name": "月结拖车费核对",
+  "required_kernel_contract": "phase-b-kernel:v1",
+  "required_kernel_capabilities": [
+    "ai.text.generate",
+    "ai.text.model-role",
+    "workbook.materialize",
+    "workbook.render",
+    "outputs.atomic.publish",
+    "outputs.multiple-files-per-deliverable",
+    "outputs.relative-directories",
+    "outputs.row-selection.keep-unsaved.v1",
+    "materials.pdf-text-with-images",
+    "materials.editable-workbook",
+    "materials.isolated-content-errors"
+  ],
+  "provided_business_capabilities": [
+    "monthly-trucking.fee-audit",
+    "outputs.row-selection.v1"
+  ],
+  "trust_model": {
+    "model": "trusted_local_package",
+    "filesystem": "assigned_workspace_only",
+    "network": "kernel_services_only",
+    "subprocess": "kernel_brokered_only"
+  },
+  "lifecycle": {
+    "mode": "generate_once",
+    "commit_policy": "atomic_output_set",
+    "supports_user_recovery": false
+  },
+  "entrypoint": {
+    "factory": "__init__.py:create_spec_package",
+    "protocol": "phase-b-spec-package:v2"
+  },
+  "materials": [
+    {
+      "material_id": "monthly_bills",
+      "display_name": "月结账单",
+      "role": "primary_input",
+      "required": true,
+      "min_count": 1,
+      "max_count": null,
+      "media_types": [
+        "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+        "application/vnd.ms-excel",
+        "application/pdf"
+      ],
+      "source_policy": "snapshot_read_only"
+    },
+    {
+      "material_id": "shipment_record",
+      "display_name": "出货记录表",
+      "role": "reference",
+      "required": true,
+      "min_count": 1,
+      "max_count": 1,
+      "media_types": [
+        "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+        "application/vnd.ms-excel"
+      ],
+      "source_policy": "snapshot_read_only"
+    },
+    {
+      "material_id": "basis_user",
+      "display_name": "基础档（用户维护）",
+      "role": "reference",
+      "required": false,
+      "min_count": 0,
+      "max_count": null,
+      "media_types": [
+        "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+        "application/vnd.ms-excel",
+        "application/vnd.openxmlformats-officedocument.wordprocessingml.document"
+      ],
+      "source_policy": "snapshot_read_only"
+    }
+  ],
+  "material_ingress_policy": {
+    "policy_id": "phase-b-material-ingress:v1",
+    "max_bytes_per_material": 67108864,
+    "identity_algorithm": "sha256",
+    "mime_detection": "content_signature_only",
+    "snapshot_completion": "atomic_rename_after_source_snapshot_size_mime_sha256_match"
+  },
+  "workspace": {
+    "required_slots": [
+      "input_snapshot",
+      "reference_snapshot",
+      "candidate",
+      "formal_output",
+      "report",
+      "diagnostic",
+      "history"
+    ],
+    "external_input_policy": "snapshot_read_only",
+    "formal_output_policy": "kernel_atomic_publish_only"
+  },
+  "state_artifact": null,
+  "deliverables": [
+    {
+      "deliverable_id": "fee_audit_workbook",
+      "display_name": "本批次月结费用核对明细表",
+      "kind": "excel_workbook",
+      "required": false,
+      "formal": true,
+      "atomic_group": "fee_audit_workbook",
+      "workspace_slot": "formal_output",
+      "producer": "package"
+    },
+    {
+      "deliverable_id": "payment_requests",
+      "display_name": "内部请款单",
+      "kind": "excel_workbook",
+      "required": false,
+      "formal": true,
+      "atomic_group": "payment_requests",
+      "workspace_slot": "formal_output",
+      "producer": "package"
+    },
+    {
+      "deliverable_id": "basis_ai_digest",
+      "display_name": "基础档AI整理",
+      "kind": "excel_workbook",
+      "required": false,
+      "formal": true,
+      "atomic_group": "basis_ai_digest",
+      "workspace_slot": "formal_output",
+      "producer": "package"
+    }
+  ],
+  "ui": {
+    "shell": "streamlit-stable-shell:v1",
+    "tabs": [
+      {
+        "tab_id": "work",
+        "title": "项目与材料",
+        "sections": [
+          {
+            "section_id": "inputs",
+            "kind": "materials",
+            "binding_ids": [
+              "monthly_bills",
+              "shipment_record",
+              "basis_user"
+            ],
+            "actions": [
+              "open_input_directory"
+            ]
+          },
+          {
+            "section_id": "run",
+            "kind": "run_controls",
+            "binding_ids": [],
+            "actions": [
+              "preflight",
+              "run",
+              "retry",
+              "close_failed_run"
+            ]
+          }
+        ]
+      },
+      {
+        "tab_id": "results",
+        "title": "结果与保存",
+        "sections": [
+          {
+            "section_id": "candidate",
+            "kind": "candidate_deliverables",
+            "binding_ids": [
+              "fee_audit_workbook",
+              "payment_requests",
+              "basis_ai_digest"
+            ],
+            "actions": [
+              "commit_candidate",
+              "discard_candidate"
+            ]
+          },
+          {
+            "section_id": "formal",
+            "kind": "formal_deliverables",
+            "binding_ids": [
+              "fee_audit_workbook",
+              "payment_requests",
+              "basis_ai_digest"
+            ],
+            "actions": [
+              "open_output_directory"
+            ]
+          }
+        ]
+      },
+      {
+        "tab_id": "reports",
+        "title": "报告与说明",
+        "sections": [
+          {
+            "section_id": "user_report",
+            "kind": "user_report",
+            "binding_ids": [],
+            "actions": [
+              "open_report"
+            ]
+          },
+          {
+            "section_id": "diagnostics",
+            "kind": "machine_diagnostics",
+            "binding_ids": [],
+            "actions": [
+              "open_diagnostics"
+            ]
+          },
+          {
+            "section_id": "guide",
+            "kind": "guide",
+            "binding_ids": [],
+            "actions": []
+          }
+        ]
+      }
+    ]
+  },
+  "reports": {
+    "user_summary": true,
+    "user_detail": true,
+    "machine_diagnostics": true,
+    "run_history": true
+  },
+  "package_format": {
+    "format": "ldos-spec-package-zip:v1",
+    "extension": ".ldospkg",
+    "file_manifest": "package_files.sha256.json",
+    "file_manifest_contract": "ldos-package-files:v1",
+    "manifest_serialization": "utf8-json-stable-v1",
+    "manifest_scope": "all_regular_archive_files_except_manifest",
+    "manifest_identity": "sha256_exact_manifest_bytes",
+    "package_identity": "sha256_exact_ldospkg_bytes",
+    "rebuild_policy": "fixed_artifact_sha_plus_rebuildable_content_manifest",
+    "install_policy": "fixed_ldospkg_only_one_version_per_package_id",
+    "dependency_policy": "application_supplied_only"
+  },
+  "model_defaults": {
+    "max_tokens": 131072
+  }
+}
